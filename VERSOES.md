@@ -3,7 +3,8 @@
 Toda versão nova: mude `VERSAO` em `js/ui.js`, acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.38** — nomes dos lugares com letra mais limpa e parecida com a do título, sobre uma faixa branca; ao entrar no jogo ou trocar de capítulo, o mapa anterior não aparece mais.
+- **0.6.39** — faixa branca dos lugares mais transparente: some nos cantos e fica mais forte atrás da letra.
+- **0.6.38** ([`3608347`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/3608347)) — nomes dos lugares com letra mais limpa e parecida com a do título, sobre uma faixa branca; ao entrar no jogo ou trocar de capítulo, o mapa anterior não aparece mais.
 - **0.6.37** ([`0ba0908`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/0ba0908)) — menus com o fundo escuro e desfocado, título grande amarelo e opções em letras brancas com contorno preto; a pausa tem Continuar, Configurações (Sons, Efeitos e Controles), Ajuda e Menu inicial, com a borboleta marcando a opção.
 - **0.6.36** ([`a3886a6`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/a3886a6)) — menu inicial com a pintura do João na pedra, título desenhado e a borboleta azul marcando a opção; nomes dos lugares com a letra do título e Fredoka no resto; todos os textos num arquivo só, pronto para traduzir.
 - **0.6.35** ([`cf3bc18`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/cf3bc18)) — a espada arrastada desvia de objetos e monstros, ou levanta quando não há espaço; nos golpes ela aparece inteira na frente do que acerta; os tufos abrem para ela também.
