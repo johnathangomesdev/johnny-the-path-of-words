@@ -2,10 +2,10 @@
 import * as snd from './audio.js';
 import { TX } from './textos.js'; // todo texto do jogo fica em textos/pt.js
 import { gente, G, P, load, setGoal, trig, enc, startEnc, gate, secret, npc, rmNpc, go, wait, item, place, store, fx, spawn, shake, setMax, congela, wave, tele, desliga, sobe } from './game.js';
-import { say, choose, phrase, gain, banner, lugar, tip, obj, fade, credits } from './ui.js';
+import { say, choose, phrase, gain, banner, lugar, tip, obj, fade, pintou, credits } from './ui.js';
 const cut = async f => { G.cut = 1; try { await f(); } finally { G.cut = 0; P.go = null; G.focus = null; G.zoom = 0; } }, col = (x, z0, z1) => Array.from({ length: z1 - z0 }, (_, i) => [x, z0 + i]), row = (z, x0, x1) => Array.from({ length: x1 - x0 }, (_, i) => [x0 + i, z]);
 const look = (x, z, z0 = 0) => { G.focus = [x, G.w.H(x, z), z]; if (z0) G.zoom = z0; }, D = G.duck, F = G.fly, T = () => document.body.classList.contains('tch'), k = (a, b) => T() ? b : a;
-const next = async (id) => { G.cut = 1; const d = MAPS[id]; await fade(1, `${lugar(d.nome)}<br>${d.sub}`); await load(id); G.cut = 0; await fade(0); d.intro?.(); };
+const next = async (id) => { G.cut = 1; const d = MAPS[id]; await fade(1, `${lugar(d.nome)}<br>${d.sub}`); await load(id); await pintou(); G.cut = 0; await fade(0); d.intro?.(); };
 const reward = (what, x, z, f) => cut(async () => { await wait(Math.min(4.3, snd.falta())); /* a vitória do chefe toca antes do prêmio */ const y = G.w.H(x, z), it = item(what, x, y + .8, z); snd.toque('item'); look(x, z, 19); await wait(.5); await f(); it.rm(); G.save.itens.push(what); store(); });
 export const MAPS = {
   // ------------------------------------------------------------ 1
