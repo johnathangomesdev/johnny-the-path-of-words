@@ -13,6 +13,10 @@
 
 `game.js` lógica e câmera · `world.js` mapa, chão e plantas · `story.js` capítulos e mapas · `joao3d.js`, `familia3d.js`, `monstros3d.js` modelos · `coisas3d.js` efeitos e objetos · `ui.js` telas e HUD · `audio.js` sons e música.
 
+**Textos:** toda frase do jogo fica em `js/textos/pt.js`; o código só usa a chave (`TX.floresta.nar01`). Nunca escreva frase direto no código (só o modo treino é exceção). Para uma língua nova, copie `pt.js`, traduza e ligue em `js/textos.js`; o que faltar aparece em português. Confira com `node ferramentas/testes/textos_ok.mjs .`. O número da versão é `VERSAO`, em `js/ui.js`.
+
+**Letras:** Piedra só para nomes de lugares (`lugar()` em `ui.js`); Fredoka no resto.
+
 O piso pintado (`piso` no shader `CHAO`) e `World.piso` fazem a mesma conta: mudou um, mude o outro.
 
 ## Gosto do usuário

@@ -1,9 +1,10 @@
 # Versões
 
-Toda versão nova: mude o número em `js/ui.js` ("Versão …"), acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
+Toda versão nova: mude `VERSAO` em `js/ui.js`, acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.35** — a espada arrastada desvia de objetos e monstros, ou levanta quando não há espaço; nos golpes ela aparece inteira na frente do que acerta; os tufos abrem para ela também.
+- **0.6.36** — menu inicial com a pintura do João na pedra, título desenhado e a borboleta azul marcando a opção; nomes dos lugares com a letra do título e Fredoka no resto; todos os textos num arquivo só, pronto para traduzir.
+- **0.6.35** ([`cf3bc18`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/cf3bc18)) — a espada arrastada desvia de objetos e monstros, ou levanta quando não há espaço; nos golpes ela aparece inteira na frente do que acerta; os tufos abrem para ela também.
 - **0.6.34** ([`fedfcbf`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/fedfcbf)) — cada tufo de grama e flores tem duas metades, que abrem para o João passar pelo meio e fecham atrás dele; a espada não desliza mais sozinha quando ele para.
 - **0.6.33** ([`b50f037`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/b50f037)) — na trava o João larga a arma no chão, veste o capuz e segura a cabeça com as duas mãos; animação nova de levar golpe, na direção da pancada.
 - **0.6.32** ([`2eadb6a`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/2eadb6a)) — roupa do João virou moletom vermelho com capuz nas costas, bolso, cordões e barra canelada; saiu o losango amarelo.

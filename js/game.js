@@ -4,6 +4,7 @@ import { Spr } from './coisas3d.js'; import { sombra, aro, onda, racha as rachad
 import * as snd from './audio.js';
 import { World, PIT, K, tex, uPl, uEn, uCa, uTm, MAT, n2, uRa, uMe, NM, oM, casca, cascaM } from './world.js';
 import * as ui from './ui.js';
+import { TX } from './textos.js';
 import { G, CARDS, HOT } from './state.js';
 const rand = (a, b) => a + (b - a) * Math.random(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
 // ---------- estado ----------
@@ -124,7 +125,7 @@ export function trava(t, kind) {
 }
 export const desliga = on => { G.shut = on ? 1 : 0; if (!on) return solta(); P.fz = P.fz0 = 9999; P.fzt = 0; P.fk = 'historia'; P.st = 'trava'; semFlow(); snd.play('trava'); snd.muffle(2); shake(.15); };
 const solta = () => { P.fz = 0; P.fzi = 12; /* respiro: a euforia sobe bem devagar para não travar em seguida */ P.eu = P.cheio = 0; P.inv = Math.max(P.inv, .8); if (P.st === 'trava') P.st = 'idle'; snd.muffle(0); for (const k in buf) buf[k] = 0; if (G.dead || G.cut) return; if (duck.on) { snd.play('quack'); fx('heart', duck.x, duck.y + 1.1, duck.z, { vy: 1, life: .9 }); }
-  if (!G.save.tF && !G.auto) { G.save.tF = 1; ui.tip('Foi estímulo demais e o corpo desligou por um instante. Ande, role e pule para descarregar a <b>euforia</b> antes que ela encha.', 7); } };
+  if (!G.save.tF && !G.auto) { G.save.tF = 1; ui.tip(TX.avisos.travou, 7); } };
 let pisa = 1; 
 function stepEu(dt, dx, dz) {
   if (P.fzi > 0) P.fzi -= dt; if (G.cut || G.dead) return; let n = 0; for (const e of G.en) if (!e.def.boneco && Math.hypot(e.x - P.x, e.z - P.z) - e.r < 4 && Math.abs(e.y - P.y) < 1.2) n++; G.cerca = n; if (n > 2) sobe(Math.min(15, 6 + (n - 3) * 2.5) * dt, 'multidao');
@@ -135,10 +136,10 @@ function stepEu(dt, dx, dz) {
   if (G.fixo && P.fz <= 0) P.eu = 0; P.eu = clamp(P.eu, 0, 100);
   // flow: euforia em zero e movimento contínuo. Golpe não conta como movimento, mas também não interrompe a contagem
   if (G.flowS) { P.fl = FLOW.dura; P.eu = 0; } if (P.fl > 0) { if (P.eu > FLOW.corta) semFlow(); else if ((P.fl -= dt) <= 0) semFlow2(); }
-  else if (P.fz <= 0) { if (P.eu > 2 || P.qt > .3) P.ft = 0; else if (anda) P.ft += dt; if (P.ft >= FLOW.carga) { P.ft = 0; P.fl = FLOW.dura; snd.play('flow'); if (!G.save.tW && !G.auto) { G.save.tW = 1; ui.tip('<b>Flow!</b> Corpo e mundo no mesmo ritmo: João anda e ataca mais rápido por alguns segundos. Um golpe de som ou luz corta na hora.', 6); } } }
+  else if (P.fz <= 0) { if (P.eu > 2 || P.qt > .3) P.ft = 0; else if (anda) P.ft += dt; if (P.ft >= FLOW.carga) { P.ft = 0; P.fl = FLOW.dura; snd.play('flow'); if (!G.save.tW && !G.auto) { G.save.tW = 1; ui.tip(TX.avisos.flow, 6); } } }
   if (P.cheio && P.st !== 'climb') { P.cheio = 0; trava(2.2, P.ek); }
 }
-async function faint() { G.dead = 1; G.stat.falls++; P.hp = 0; snd.muffle(0); snd.toque('derrota'); await ui.fade(1, 'João respira fundo.<br>A borboleta o leva de volta a um lugar tranquilo.'); resetFight(); P.hp = P.max; if (P.fz > 0) solta(); P.eu = P.cheio = P.fl = P.ft = 0; const s = G.check; place(s[0], s[1]); P.st = 'idle'; G.dead = 0; await ui.fade(0); }
+async function faint() { G.dead = 1; G.stat.falls++; P.hp = 0; snd.muffle(0); snd.toque('derrota'); await ui.fade(1, TX.avisos.desmaio); resetFight(); P.hp = P.max; if (P.fz > 0) solta(); P.eu = P.cheio = P.fl = P.ft = 0; const s = G.check; place(s[0], s[1]); P.st = 'idle'; G.dead = 0; await ui.fade(0); }
 function resetFight() { for (const e of [...G.en]) rmE(e); clearShots(); for (const c of G.encs) if (c.on && !c.done) { c.on = 0; c.i = 0; c.gates?.forEach(g => g.open(1)); c.reset?.(); } G.bossE = null; ui.boss(null); snd.setMood(G.map.d.theme, 0); }
 const clearShots = () => { for (const l of ['waves', 'beams', 'proj', 'setas']) { G[l].forEach(o => { o.m?.removeFromParent(); o.p?.rm(); o.m2?.removeFromParent(); }); G[l].length = 0; } };
 export function place(x, z) { P.x = x; P.z = z; P.y = G.w.H(x, z); P.vy = P.vx = P.vz = 0; P.kx = P.kz = 0; P.safe = [x, P.y, z]; P.air = 0; duck.x = x - 1; duck.z = z + .5; duck.y = P.y; camT.set(x, P.y, z); }
@@ -256,7 +257,7 @@ export const comArco = () => !!(G.save?.arco && (G.save.arma === 'arco' || !G.sa
 function troca() { P.quer = 0; if (!G.save.arco || !G.save.sword) return; G.save.arma = comArco() ? 'espada' : 'arco'; P.gua = null; P.ass = 0; P.trT = .22; snd.play(comArco() ? 'troca' : 'finca'); for (let i = 0; i < 5; i++) fx('star', P.x + rand(-.5, .5), P.y + rand(.3, 1.4), P.z, { vy: 1, life: .35, s: .4 }); store(); }
 function stepSetas(dt) { for (const s of [...G.setas]) { s.t += dt; let fim = s.t > .8; for (let k = 0; k < 2 && !fim; k++) { s.x += s.vx * dt / 2; s.y += s.vy * dt / 2; s.z += s.vz * dt / 2; for (const e of G.en) if (!e.immune && Math.hypot(e.x - s.x, e.z - s.z) < e.r + .35 && Math.abs(s.y - alvoY(e)) < e.h * .6 + .4) { pinta(e, Math.atan2(s.vz, s.vx)); fim = 1; break; } if (!fim) for (const o of G.obs) if (Math.hypot(o.x - s.x, o.z - s.z) < o.r + .2 && s.y > o.y - .1 && s.y < o.y + o.h + .25) { quebra(o, Math.atan2(s.vz, s.vx), .05); fim = 1; break; } if (G.w.B(s.x, s.z) && G.w.vis[G.w.i(s.x, s.z)] > s.y || G.w.H(s.x, s.z) > s.y + .2) fim = 1; }
   s.p.at(s.x, s.y, s.z); if (Math.random() < .6) fx('dark', s.x, s.y, s.z, { life: .25, s: .35 }); if (fim) { s.p.rm(); G.setas.splice(G.setas.indexOf(s), 1); for (let i = 0; i < 4; i++) fx('dark', s.x + rand(-.3, .3), s.y + rand(-.3, .3), s.z, { life: .4, s: .7, vy: rand(-1, 1) }); } } }
-function pinta(e, a) { if (e.def.luz) { e.tinta = e.def.boss ? 7 : 10; e.p.m.color.set('#7a6aa8'); if (!e.def.boss) { e.hot = 0; e.stun = Math.max(e.stun, .8); } if (!G.save.tP && !G.auto) { G.save.tP = 1; ui.tip('<b>Pintado de escuro!</b> A luz dele agora agita João muito menos.', 6); } } hitE(e, e.def.boss ? .5 : 1, a, 0, .07) /* chefe: duas flechas valem um golpe */; }
+function pinta(e, a) { if (e.def.luz) { e.tinta = e.def.boss ? 7 : 10; e.p.m.color.set('#7a6aa8'); if (!e.def.boss) { e.hot = 0; e.stun = Math.max(e.stun, .8); } if (!G.save.tP && !G.auto) { G.save.tP = 1; ui.tip(TX.avisos.pintado, 6); } } hitE(e, e.def.boss ? .5 : 1, a, 0, .07) /* chefe: duas flechas valem um golpe */; }
 // ---------- cartas ----------
 export function cast(i) {
   const c = HOT[i]; if (!has(c)) return snd.play('nao'); if (P.cds[c] > 0 || G.cut) return; P.cds[c] = CARDS[c].cd; ui.castCard(c); snd.play(c === 'calma' ? 'cura' : 'carta');
@@ -274,7 +275,7 @@ function stepP(dt) {
   if (P.st === 'climb') { const c = P.cl; c.t += dt / c.d; P.wt += dt * 8; const l = c.l, k = Math.min(1, c.t); P.x += (l.x - P.x) * .3; P.y = c.up ? c.y0 + (l.h1 - c.y0) * Math.min(1, k * 1.15) : l.h1 + (l.h0 - l.h1) * k; P.z = c.up ? l.z + (k > .85 ? -(k - .85) / .15 : 0) : l.z; P.f = -Math.PI / 2; stepEu(dt, 0, 0); if (k >= 1) { P.st = 'idle'; P.air = 0; P.vy = 0; P.cl.end = G.t; if (c.up) P.z = l.z - 1; P.safe = [P.x, P.y, P.z]; } return; }
   // escada: aperte usar ou ande para cima
   let near = null; for (const l of w.lad) { const lo = Math.abs(P.x - l.x) < .75 && Math.abs(P.z - l.z) < .8 && Math.abs(P.y - l.h0) < .7, hi = Math.abs(P.x - l.x) < .75 && Math.abs(P.z - l.z + 1) < .75 && Math.abs(P.y - l.h1) < .6; if (lo || hi) near = { l, up: lo }; }
-  G.near = near ? (near.up ? 'Subir' : 'Descer') : null; let act = G.acts?.find(a => !a.off && Math.hypot(a.x - P.x, a.z - P.z) < a.r && Math.abs(P.y - w.H(a.x, a.z)) < 1.6); if (act) G.near = act.label;
+  G.near = near ? (near.up ? TX.hud.subir : TX.hud.descer) : null; let act = G.acts?.find(a => !a.off && Math.hypot(a.x - P.x, a.z - P.z) < a.r && Math.abs(P.y - w.H(a.x, a.z)) < 1.6); if (act) G.near = act.label;
   if (!G.cut && !G.dead && P.fz <= 0) {
     if (act && take('use')) { act.fn(); return; }
     if (near && !P.air && G.t - (P.cl?.end || 0) > .5 && (take('use') || (near.up && mv && Math.sin(ma) < -.8 && (P.lu = (P.lu || 0) + dt) > .16) || (!near.up && mv && Math.sin(ma) > .8 && (P.lu = (P.lu || 0) + dt) > .16))) { P.st = 'climb'; P.lu = 0; P.cl = { l: near.l, up: near.up, t: 0, d: (near.l.h1 - near.l.h0) * .32, y0: P.y }; snd.play('jump'); return; } if (!near || !mv) P.lu = 0;
@@ -394,9 +395,9 @@ const AI = {
 };
 // hp = quantos golpes aguenta: cada golpe da espada conta 1
 const DEF = {
-  gob: { hp: 1, sp: 2.5, r: .4, h: 1.7 }, sling: { hp: 1, sp: 2.3, r: .4, h: 1.7 }, drum: { hp: 3, sp: 1.9, r: .6, h: 2.1, mass: 2.5 }, king: { hp: 19, sp: 2.4, r: 1.3, h: 3.5, mass: 12, boss: 'Rei Goblin do Eco', ic: 'rei' },
-  claro: { luz: 1, hp: 2, sp: 2.3, r: .7, h: 2, fly: .5, mass: 1.3 }, vaga: { luz: 1, hp: 1, sp: 3, r: .4, h: 1.2, fly: .5 }, colosso: { luz: 1, hp: 18, sp: 2.2, r: 1.9, h: 3.4, fly: .5, mass: 14, boss: 'Colosso dos Clarões', ic: 'colosso', armor: 1 },
-  vsom: { hp: 1, sp: 3, r: .42, h: 1.3, fly: .5, dark: 1 }, sil: { hp: 1, sp: 2.5, r: .38, h: 1.9, dark: 1 }, conj: { hp: 2, sp: 2, r: .45, h: 2.4, dark: 1 }, mago: { hp: 12, sp: 0, r: .7, h: 3.1, mass: 20, boss: 'Mago Sombrio', ic: 'mago', dark: 1 }, mestre: { hp: 22, sp: 1.9, r: 1.6, h: 3.6, mass: 16, boss: 'Mestre da Maré', ic: 'mestre', dark: 1, luz: 1 },
+  gob: { hp: 1, sp: 2.5, r: .4, h: 1.7 }, sling: { hp: 1, sp: 2.3, r: .4, h: 1.7 }, drum: { hp: 3, sp: 1.9, r: .6, h: 2.1, mass: 2.5 }, king: { hp: 19, sp: 2.4, r: 1.3, h: 3.5, mass: 12, boss: TX.nomes.rei, ic: 'rei' },
+  claro: { luz: 1, hp: 2, sp: 2.3, r: .7, h: 2, fly: .5, mass: 1.3 }, vaga: { luz: 1, hp: 1, sp: 3, r: .4, h: 1.2, fly: .5 }, colosso: { luz: 1, hp: 18, sp: 2.2, r: 1.9, h: 3.4, fly: .5, mass: 14, boss: TX.nomes.colosso, ic: 'colosso', armor: 1 },
+  vsom: { hp: 1, sp: 3, r: .42, h: 1.3, fly: .5, dark: 1 }, sil: { hp: 1, sp: 2.5, r: .38, h: 1.9, dark: 1 }, conj: { hp: 2, sp: 2, r: .45, h: 2.4, dark: 1 }, mago: { hp: 12, sp: 0, r: .7, h: 3.1, mass: 20, boss: TX.nomes.mago, ic: 'mago', dark: 1 }, mestre: { hp: 22, sp: 1.9, r: 1.6, h: 3.6, mass: 16, boss: TX.nomes.mestre, ic: 'mestre', dark: 1, luz: 1 },
 };
 // o corpo inteiro precisa caber, não só o centro: procura o ponto livre mais perto, preferindo o lado do João
 const cabe = (d, x, z, y = G.w.H(x, z)) => d.fly ? !G.w.B(x, z) : G.w.Ty(x, z) !== 'w' && G.w.free(x, z, y, Math.max(.45, Math.min(d.r, .8)));

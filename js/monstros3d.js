@@ -1,5 +1,6 @@
 // Monstros em 3D, no estilo do João: volumes lisos, cor limpa e contorno preto.
 // Cada monstro é uma malha só, com ossos rígidos: duas passadas de desenho por bicho, mesmo com a tela cheia deles.
+import { TX } from './textos.js';
 import * as T from './three.min.js';
 import { toon, casca, cascaM } from './world.js';
 import { bola, caixa, torno, tubo, pinta } from './joao3d.js';
@@ -67,7 +68,7 @@ const fazRosto = () => { const c = document.createElement('canvas'); c.width = L
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const poeRosto = S => { texM ||= fazRosto(); const g = new T.SphereGeometry(.341, 26, 14, Math.PI / 2 - 1.15, 2.3, .93, 1.24), n = g.attributes.position.count, bm = base.clone(); bm.map = texM; bm.alphaTest = .42; bm.vertexColors = false; bm.onBeforeCompile = base.onBeforeCompile; g.setAttribute('aLz', new T.Float32BufferAttribute(Array.from({ length: n * 2 }, (_, i) => i & 1 ? 0 : 1.1), 2)); const U = { ...S.U, uBr: { value: 0 }, uLz: { value: 1 } }, m = new T.Mesh(g, liga(bm, U, 'monstro3dr', 1)); bm.dispose(); const g2 = new T.Group(); m.frustumCulled = false; g2.scale.set(1.08, .85, .98); g2.add(m); S.b.cab.add(g2); S.R = { m, U, uv0: g.attributes.uv.array.slice(), e: 'neutro', t: 0, dor: 0, nh: 0, br: 0, ft: 0, fk: '', fe: 'desconfiado', gx: 0, gy: 0 }; };
 // o que cada palavra provoca nele quando outro fala; a última palavra dita vale
-const OUVE = [[/mestre/gi, 'desconfiado'], [/feitiço|escurec|puxo|congel|imóve|sozinh|medo|silêncio|volta/gi, 'riso'], [/\bsom\b|barulho/gi, 'aperta'], [/\bluz\b|clarão/gi, 'surpreso'], [/multidão/gi, 'riso'], [/sumir|sombra/gi, 'fechado'], [/elmo|arco|espada|borboleta|família|palavra|cartas?/gi, 'bravo'], [/atac|derrot|venc|acab|cair|caiu|não pare/gi, 'furia']], FALA = [[/!/g, 'furia'], [/\?/g, 'desconfiado'], [/\.\.\.|…/g, 'cansado'], [/ha ha|família|silêncio|meu|minha/gi, 'riso'], [/nunca|não|basta/gi, 'bravo']];
+const lista = L => L.map(([p, e]) => [new RegExp(p, 'gi'), e]), OUVE = lista(TX.mestre_ouve), FALA = lista(TX.mestre_fala);
 const reage = (L, t) => { let m = -1, e = ''; for (const [q, x] of L) for (const a of t.matchAll(q)) if (a.index > m) { m = a.index; e = x; } return [m, e]; };
 function rosto(S, i) {
   const R = S.R, dt = S.dt, F = ['som', 'luz', 'multidao'].includes(i.an) ? fase(i) : null; let e = i.raiva ? 'bravo' : 'neutro', tre = 0, sy = 1;
