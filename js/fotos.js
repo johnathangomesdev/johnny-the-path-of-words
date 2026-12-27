@@ -21,7 +21,7 @@ const SIMB = {
   pausa: () => [[rr(-.36, -.4, .25, .8, .07), '#f4f8ff'], [rr(.11, -.4, .25, .8, .07), '#f4f8ff']],
 };
 const ITENS = { arco: 'arco', laco: 'laco', lenco: 'lenco', relogio: 'relogio', elmo: 'elmo', oculos: 'oculos', segredo: 'star', nota: 'nota', espada: 'espadaLimpa' };
-const cabJ = h => { const g = new T.Group(), m = J3.matRosto.clone(); m.map = J3.matRosto.map.clone(); m.map.offset.x = 0; m.onBeforeCompile = J3.matRosto.onBeforeCompile; m.customProgramCacheKey = J3.matRosto.customProgramCacheKey; g.add(peca(J3.rosto()), ...(h > 1 ? [J3.comLente(peca(J3.oculos()))] : []), ...(h ? [peca(J3.elmo())] : [peca(J3.cabelo(), .04, J3.matCabelo), peca(J3.orelhas())]), peca(J3.face3(), 0, m)); return g; };
+const cabJ = h => { const g = new T.Group(), m = J3.matRosto.clone(); m.map = J3.matRosto.map.clone(); m.map.offset.x = 0; m.onBeforeCompile = J3.matRosto.onBeforeCompile; m.customProgramCacheKey = J3.matRosto.customProgramCacheKey; g.add(peca(J3.rosto()), ...(h > 1 ? [J3.comLente(peca(J3.oculos()))] : []), peca(J3.cabelo(), .04, J3.matCabelo), peca(h ? J3.elmo() : J3.orelhas()), peca(J3.face3(), 0, m)); return g; };
 const solta = o => { const g = new T.Group(); g.add(o); return g; };
 // cada foto devolve: objeto, meio (x, y), tamanho do quadro e giro
 const FOTO = {
