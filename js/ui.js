@@ -64,7 +64,7 @@ export function abreLivro() { const pausa = cur === 'pm'; if (livro.aberto() || 
 export function gain(list) { for (const c of list) { const novo = !has(c); if (novo) G.save.cards.push(c); setMax(); } P.hp = P.max; store(); } // quem mostra a carta é ergue(), em game.js
 export function fade(on, html = '') { const f = $('#fade'); f.querySelector('p').innerHTML = html; f.classList.toggle('on', !!on); return new Promise(r => setTimeout(r, G.auto ? 0 : on ? (html ? 1700 : 600) : 350)); }
 // ---------- menus ----------
-const VERSAO = '0.6.57'; const CH = ['floresta', 'rio', 'caminho', 'castelo', 'miradouro'].map(m => [m, TX.lugares[m]]);
+const VERSAO = '0.6.58'; const CH = ['floresta', 'rio', 'caminho', 'castelo', 'miradouro'].map(m => [m, TX.lugares[m]]);
 const preset = i => { const s = NEW(), L = [[], ['eu', 'olhar'], ['ir', 'luz', 'calma'], ['mae', 'pai', 'irma'], ['ajuda', 'onde', 'estou', 'aqui']]; s.map = CH[i][0]; s.feitos = CH.slice(0, i).map(c => c[0]); s.no = s.ate = i; for (let k = 0; k <= i; k++) s.cards.push(...L[k]); if (i > 0) { s.sword = 1; s.helm = 1; } if (i > 1) s.oculos = 1; if (i > 2) s.arco = 1; return s; };
 const scrE = $('#screen'); let cur = null; export const menuOpen = () => !!cur; const show = (n, h) => { cur = n; scrE.className = n; scrE.innerHTML = h; scrE.hidden = false; G.capa = !($('#capa').hidden = !!G.inGame || n === 'fim' || n === 'cred'); capa(G.capa, () => G.soft); }; export const hide = () => { cur = null; scrE.hidden = $('#capa').hidden = true; G.capa = 0; capa(0); };
 const BOR = '<div id="bor"><span><i></i><i></i></span></div>', pilha = [], ult = {}; // telas abertas uma sobre a outra, e a opção em que cada uma estava
