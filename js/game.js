@@ -91,6 +91,8 @@ function patoAnima(dt, x0, z0, at, ty) {
   else if (at || alto) { an = 'voar'; i = 3 + Math.floor(G.t / .07) % 6; duck.vo = 0; }
   else if (duck.vo) { an = 'voar'; duck.vo += dt; i = Math.floor(duck.vo / .055); if (i > 7 && salto) { duck.vo -= .22; i = 5; } if (i > 11) { duck.vo = 0; an = 'parado'; i = 0; } }
   else { an = duck.v > 3.4 ? 'correr' : anda ? 'andar' : 'parado'; if (an !== duck.an) duck.ta = 0; duck.ta += dt * (an === 'andar' ? Math.max(.7, duck.v / 2.2) : 1); i = Math.floor(duck.ta * 1000 / PATO[an][1]) % PATO[an][0]; if (P.fz > 0 && P.fz < .8) hop = Math.abs(Math.sin(G.t * 13)) * .28; }
+  // a mesma poeira da caminhada do João, menor: só com o pato no chão, nunca voando nem na água
+  if ((an === 'andar' || an === 'correr') && dt > 0) { duck.tp = (duck.tp || 0) - dt; if (duck.tp < 0 && G.w.H(duck.x, duck.z) > -.3) { const l = duck.lp = -(duck.lp || 1), c = Math.cos(a), s = Math.sin(a); duck.tp = an === 'correr' ? .24 : .3; C3.pegada(duck.x - c * .2 - s * .07 * l, duck.y + .02, duck.z - s * .2 + c * .07 * l, an === 'correr' ? .16 : .13); } } else duck.tp = .08;
   duck.an = an; duck.qi = i; if (!duck.bow) duck.tb = 0;
   let zv = 0; if (an === 'voar') { if (at || alto) zv = .42; else { const q = VOO, u = duck.vo / .055, k = Math.min(q.length - 1, Math.floor(u)), a0 = q[k], a1 = q[Math.min(q.length - 1, k + 1)]; zv = (a0 + (a1 - a0) * (u - Math.floor(u))) / 16; } duck.zv = (duck.zv || 0) + (zv - (duck.zv || 0)) * Math.min(1, dt * 16); } else duck.zv = (duck.zv || 0) * Math.exp(-14 * dt); J3.pato3(dt, { x: duck.x, y: duck.y + hop, z: duck.z, a, v: duck.v, an, z0: duck.zv, passo: an === 'reverencia' ? i : 0 });
 }

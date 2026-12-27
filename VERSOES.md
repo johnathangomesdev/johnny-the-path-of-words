@@ -3,7 +3,8 @@
 Toda versão nova: mude o número em `js/ui.js` ("Versão …"), acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.29** — orelhas do João menores e mais redondas.
+- **0.6.30** — poeira da caminhada também no rastro do pato.
+- **0.6.29** ([`67aa6d1`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/67aa6d1)) — orelhas do João menores e mais redondas.
 - **0.6.28** ([`2714af3`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/2714af3)) — duas mechas penteadas na frente do cabelo do João.
 - **0.6.27** ([`11421d2`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/11421d2)) — cabelo do João curto, escuro e repartido de lado, com contorno contínuo na testa.
 - **0.6.26** ([`d6bc689`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/d6bc689)) — cabelo do João como peruca separada, até a nuca; contorno do flow e da euforia passa por trás do pato; contorno preto da espada arrastada.
