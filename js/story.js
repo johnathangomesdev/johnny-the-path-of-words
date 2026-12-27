@@ -3,17 +3,21 @@ import * as snd from './audio.js';
 import { TX } from './textos.js'; // todo texto do jogo fica em textos/pt.js
 import { gente, G, P, load, setGoal, trig, enc, startEnc, gate, secret, npc, rmNpc, go, wait, item, place, store, fx, spawn, shake, setMax, congela, wave, tele, desliga, sobe, ia, rmE, torroes, ergue, desaba, paisagem, has } from './game.js';
 import { ARR } from './joao3d.js';
-import { say, choose, phrase, banner, lugar, tip, obj, fade, pintou, credits, escurece } from './ui.js';
+import { say, choose, phrase, banner, lugar, tip, obj, fade, pintou, credits, escurece, carrega } from './ui.js';
 const cut = async f => { G.cut = 1; try { await f(); } finally { G.cut = 0; P.go = null; G.focus = null; G.zoom = 0; } }, col = (x, z0, z1) => Array.from({ length: z1 - z0 }, (_, i) => [x, z0 + i]), row = (z, x0, x1) => Array.from({ length: x1 - x0 }, (_, i) => [x0 + i, z]);
 const look = (x, z, z0 = 0) => { G.focus = [x, G.w.H(x, z), z]; if (z0) G.zoom = z0; }, D = G.duck, F = G.fly, T = () => document.body.classList.contains('tch'), k = (a, b) => T() ? b : a;
-const next = async (id) => { G.cut = 1; const d = MAPS[id]; await fade(1, `${lugar(d.nome)}<br>${d.sub}`); await load(id); await pintou(); G.cut = 0; await fade(0); d.intro?.(); };
+export const FASES = ['floresta', 'rio', 'caminho', 'castelo', 'miradouro']; // ordem dos pontos no mapa-múndi
+// vai para uma fase (ou para o mapa-múndi) pela tela de carregamento
+export const entra = async id => { G.cut = 1; const S = G.save; if (FASES.includes(id)) S.no = FASES.indexOf(id); await carrega(id, () => load(id)); G.cut = G.mundo; if (!G.visita) MAPS[id].intro?.(); }; G.fn.entra = entra;
+// fase vencida: marca e volta ao mapa. Do castelo a fuga segue direto para o topo da montanha
+const feito = () => { const S = G.save, m = G.map.id; if (FASES.includes(m) && !S.feitos.includes(m)) S.feitos.push(m); store(); }, next = id => { feito(); return entra(id === 'miradouro' ? id : 'mundo'); };
 const dura = async (T, f) => { const t0 = G.t; let q; do { await wait(.001); q = Math.min(1, (G.t - t0) / T); f(q); } while (q < 1); }, suave = q => q * q * (3 - 2 * q);
 const reward = (what, x, z, f) => cut(async () => { await wait(Math.min(4.3, snd.falta())); /* a vitória do chefe toca antes do prêmio */ const y = G.w.H(x, z), it = item(what, x, y + .8, z); snd.toque('item'); look(x, z, 19); await wait(.5); await f(); it.rm(); G.save.itens.push(what); store(); });
 const TORRES = [[81, 17], [90, 17], [78, 27], [93, 27]]; // centro de cada torre dos vigias, no castelo
 export const MAPS = {
   // ------------------------------------------------------------ 1
   floresta: {
-    W: 196, H: 40, theme: 'floresta', nome: TX.lugares.floresta, sub: TX.capitulos.floresta, trees: 'gggddop', seed: 71, start: [7, 24.5], flag: '#d33333',
+    W: 196, H: 40, theme: 'floresta', saida: [193.5, 21], segredos: ['f1', 'f2', 'f3'], nome: TX.lugares.floresta, sub: TX.capitulos.floresta, trees: 'gggddop', seed: 71, start: [7, 24.5], flag: '#d33333',
     paint(w) {
       w.ell(8, 24, 7, 5.5, { t: 'g' }); w.trail([[8, 25], [14, 23.5], [21, 20], [28, 20]]); w.ell(28, 20, 5, 4, { t: 'g' }); w.line([[36, 23], [36, 30]], 1.4, { t: 'g' }); w.ell(36, 31, 2.6, 2.2, { t: 'g' }); // fuga: a trilha aperta no tronco seco, aperta de novo no tronco caído e acaba no penhasco
       w.trail([[28, 20], [36, 23], [41, 21], [44.5, 18.5]]); w.rect(44, 17, 52, 20, { t: 'd' }); w.trail([[52, 18.5], [57, 22], [60.5, 23.5]]); w.rect(60, 22, 69, 25, { t: 'd' }); w.trail([[69, 23.5], [73, 21.5]]); w.ell(76, 21, 8.5, 6, { t: 'g' }); w.ell(76, 21, 4.5, 3, { t: 'd' });
@@ -85,7 +89,7 @@ export const MAPS = {
   },
   // ------------------------------------------------------------ 2
   rio: {
-    W: 124, H: 46, theme: 'rio', nome: TX.lugares.rio, sub: TX.capitulos.rio, trees: 'ggggdp', seed: 23, start: [5, 30.5], flag: '#ffd23f',
+    W: 124, H: 46, theme: 'rio', saida: [122, 17], segredos: ['r1', 'r2', 'r3'], nome: TX.lugares.rio, sub: TX.capitulos.rio, trees: 'ggggdp', seed: 23, start: [5, 30.5], flag: '#ffd23f',
     paint(w) {
       w.line([[21.5, -14], [21.5, 60]], 4.2, { h: -1, t: 'w' }); w.line([[49.5, -14], [50, 60]], 4.2, { h: -1, t: 'w' });
       w.ell(6, 30, 6, 4.5, { t: 'g' }); w.trail([[6, 30.5], [17, 30.5]]); w.trail([[27, 30.5], [35, 30.5]]); w.ell(35, 30, 8, 6, { t: 'g' }); w.ell(35, 30.5, 5, 3, { t: 'd' }); w.trail([[35, 30.5], [45, 30.5]]); w.rect(16, 29, 28, 32, { h: 0, t: 'b' });
@@ -111,7 +115,7 @@ export const MAPS = {
   },
   // ------------------------------------------------------------ 3
   caminho: {
-    W: 146, H: 42, theme: 'caminho', nome: TX.lugares.caminho, sub: TX.capitulos.caminho, trees: 'dddddg', seed: 57, start: [5, 26], flag: '#7a2aa8',
+    W: 146, H: 42, theme: 'caminho', saida: [128.5, 13.6], nome: TX.lugares.caminho, sub: TX.capitulos.caminho, trees: 'dddddg', seed: 57, start: [5, 26], flag: '#7a2aa8',
     paint(w) {
       w.ell(6, 26, 6, 4.5, { t: 'g' }); w.trail([[6, 26], [18, 26.5], [28, 24]]); w.ell(30, 24, 9.5, 6.5, { t: 'g' }); w.ell(30, 24, 6, 3.4, { t: 'd' }); w.trail([[30, 24], [46, 21.5], [58, 22]]);
       w.ell(60, 22, 10.5, 7, { t: 'g' }); w.ell(60, 22.5, 6.5, 3.6, { t: 'd' }); w.rect(55, 9, 66, 14, { h: 2.4, t: 'g' }); w.rect(59, 14, 63, 18, { t: 'g' }); w.ladder(61, 14, 'vine'); w.trail([[60, 22], [76, 25], [90, 24.5]]);
@@ -139,7 +143,7 @@ export const MAPS = {
   },
   // ------------------------------------------------------------ 4
   castelo: {
-    W: 188, H: 56, theme: 'castelo', nome: TX.lugares.castelo, sub: TX.capitulos.castelo, start: [6, 40.5], alto: 3.3, water: -1, flag: '#7a2aa8',
+    W: 188, H: 56, theme: 'castelo', saida: [175, 2.8], segredos: ['c1', 'c2', 'c3'], nome: TX.lugares.castelo, sub: TX.capitulos.castelo, start: [6, 40.5], alto: 3.3, water: -1, flag: '#7a2aa8',
     paint(w) {
       w.rect(3, 36, 13, 45, { t: 's' }); w.rect(13, 39, 15, 42, { t: 's' }); w.rect(15, 35, 28, 46, { t: 'c' }); w.rect(15, 40, 28, 42, { t: 'r' }); w.rect(18, 46, 21, 50, { t: 'c' }); w.rect(28, 39, 37, 42, { t: 'c' }); w.rect(28, 40, 37, 41, { t: 'r' }); w.rect(37, 32, 55, 47, { t: 'c' }); w.rect(37, 32, 41, 35, { h: 1, t: 'c' }); w.rect(51, 32, 55, 35, { h: 1, t: 'c' }); w.rect(37, 44, 40, 47, { h: 1, t: 'c' });
       w.stairs(44, 25, 48, 32, 'z', 2.45, -.35); w.rect(38, 13, 57, 25, { h: 2.8, t: 'c' }); w.rect(38, 13, 42, 15, { h: 3.8, t: 'c' }); w.rect(53, 13, 57, 15, { h: 3.8, t: 'c' }); w.rect(45, 15, 47, 25, { h: 2.8, t: 'r' }); w.rect(57, 18, 68, 21, { h: 2.8, t: 'c' }); w.rect(61, 18, 63, 21, { h: 1.2, t: 'w' });
@@ -194,7 +198,7 @@ export const MAPS = {
       // a borboleta vai embora para a floresta e a câmera acompanha
       F.at = [18.4, 3.4, 14]; await wait(1.2); await say('', TX.miradouro.nar04); const a0 = [...v.a], p0 = [...v.p]; fam.forEach((n, i) => { n.an = 'parado'; n.dir = 'N'; }); P.f = -Math.PI / 2;
       await dura(7.5, t => { const s = suave(t); F.at = [18.4 + 3.4 * Math.sin(t * 5) * (1 - t) + 1.5 * s, 3.4 + 4.6 * s, 14 - 34 * s]; v.a = [a0[0] + (F.x - a0[0]) * suave(Math.min(1, t * 2)), a0[1] + (F.y - a0[1]) * suave(Math.min(1, t * 2)), a0[2] + (F.z - a0[2]) * suave(Math.min(1, t * 2))]; v.p = [p0[0], p0[1] + .9 * s, p0[2] - 2 * s]; if (t > .62 && !v.foi) { v.foi = 1; escurece(3.4); } });
-      await wait(1); G.done = 1; credits(); await fade(0); }); },
+      await wait(1); G.done = 1; feito(); G.save.map = 'mundo'; store(); credits(); await fade(0); }); },
   },
 };
 import { Spr } from './game.js';

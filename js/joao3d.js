@@ -239,7 +239,8 @@ export function rola(F, helm, t) {
   ang('yaw', F, 60); for (const k of ['tr', 'z', 'ou', 'bl', 'mv', 'ar']) vaiA(k, 0, 40); vaiA('cb', 4, 40); const C = zero(), k = lim(t / .07); C.in = .75 * k; C.ci = .35 * k; C.qy = -.04 * k; C.pes = [[.11, .12 * k, .22 * k, -.5, .1], [.12, .16 * k, .2 * k, -.4, .1]]; veste(helm, 1); poe(C); giro.position.y = .47; giro.rotation.x = t * 20 * Math.PI / 2; const e = 1 - .08 * k; corpo.scale.set(1, e, 1); E.velho = 1;
   for (const [m, s] of [[M.me, 1], [M.md, -1]]) { const p = V(s * .27, -.18, .26).applyAxisAngle(V(1, 0, 0), giro.rotation.x).add(V(0, .47, 0)); m.position.copy(L2(p)); m.quaternion.copy(vira.quaternion); } novo = 0;
 }
-export const fim = (x, y, z, sx, sy, vis, glow) => { R3.visible = vis; R3.position.set(x, y, z); R3.scale.set(sx, sy, sx); texRosto.offset.x = (glow > 1 ? 4 : cara) / NF; uGl.value = glow > 1 ? .9 : glow * .32; };
+export const mini = { k: 1 }; // no mapa-múndi o João e o pato são miniaturas um pouco maiores que o normal
+export const fim = (x, y, z, sx, sy, vis, glow) => { R3.visible = vis; R3.position.set(x, y, z); R3.scale.set(sx, sy, sx).multiplyScalar(mini.k); texRosto.offset.x = (glow > 1 ? 4 : cara) / NF; uGl.value = glow > 1 ? .9 : glow * .32; };
 // desmaio: cambaleia, os joelhos cedem, solta a arma e cai de costas; o corpo quica de leve e assenta. t = segundos desde o golpe
 export const QUEDA = 1.12;
 export function desmaia(F, helm, t, armado, suja) {

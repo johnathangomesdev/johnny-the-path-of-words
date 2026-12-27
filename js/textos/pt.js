@@ -33,7 +33,7 @@ export default {
     volta_inicial: 'Voltar ao menu inicial',
     capitulos_nota: 'Todos abertos para você avaliar.',
     detalhes: 'Detalhes {n}/9',
-    carregando: 'Carregando…',
+    carregando: 'Carregando.',
     abrindo: 'Abrindo a floresta…',
     versao: 'Versão {n}',
     versao_dev: ' · desenvolvimento',
@@ -42,6 +42,17 @@ export default {
     robo: 'Assistir ao robô',
     robo_nota: 'O robô joga a história sozinho a partir do capítulo escolhido. O seu jogo salvo não muda. Durante qualquer partida, a tecla R liga e desliga o robô.',
     sem_webgl: 'Este jogo precisa de WebGL 2. Tente em outro navegador ou ligue a aceleração gráfica.',
+  },
+
+  // mapa-múndi
+  mundo: {
+    nome: 'Mapa',
+    segredos: 'segredos {n} de {t}',
+    feito: 'Fase vencida. Os chefes não voltam, só os monstros comuns.',
+    dica: '<kbd>Setas</kbd> ou <kbd>WASD</kbd> andar <kbd>Enter</kbd> entrar',
+    dica_toque: 'Toque em um ponto para ir até ele. Toque de novo para entrar.',
+    volta: 'Voltar ao mapa',
+    revisita: 'Você já venceu esta fase. Procure os segredos que faltam; a saída fica no fim do caminho.',
   },
 
   opcoes: {
