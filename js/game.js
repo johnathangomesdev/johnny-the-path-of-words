@@ -111,7 +111,7 @@ const v3 = new T.Vector3(); export const scr = (x, y, z) => { v3.set(x, y, z).pr
 // a vida é contada em corações (P.hp): todo golpe tira um, e só pegar coração devolve
 export function hurt(d, calm = 0, kind = '', from) {
   if (P.inv > 0 || G.cut || G.dead || P.st === 'climb' || P.st === 'roll' && P.t < .32) return false; const tinta = kind === 'luz' && (from?.e || from)?.tinta > 0, forte = d >= 13, preso = P.fz > 0; d = G.god ? 0 : 1;
-  G.doeu = G.t; P.hp -= d; P.inv = .85; G.combo = 0; shake(.28); snd.play('hurt'); if (from) { const a = Math.atan2(P.z - from.z, P.x - from.x); /* não empurra para a água nem para o buraco */ const w = G.w, solo = r => { const X = P.x + Math.cos(a) * r, Z = P.z + Math.sin(a) * r; return w.Ty(X, Z) !== 'w' && w.H(X, Z) > P.y - .8; }, v = preso ? 6 : solo(.8) && solo(1.6) ? forte ? 16 : 13 : solo(.5) ? 4 : 0; P.kx = Math.cos(a) * v; P.kz = Math.sin(a) * v; } P.flash = .15; if (kind === 'luz' && !tinta) G.flash = G.soft ? .15 : .55; if (P.hp <= 0) faint(); else if (!preso) { const sen = kind === 'som' || kind === 'luz'; if (sen) semFlow(); if (tinta) sobe(10, kind); else if (sen) sobe(forte ? 52 : 42, kind); else if (G.cerca > 2 || from?.k === 'sil') sobe(27, 'multidao'); /* esbarrão no meio da multidão */ } return true;
+  G.doeu = G.t; P.hp -= d; P.inv = .85; G.combo = 0; shake(.28); snd.play('hurt'); if (from) { const a = Math.atan2(P.z - from.z, P.x - from.x); /* não empurra para a água nem para o buraco */ const w = G.w, solo = r => { const X = P.x + Math.cos(a) * r, Z = P.z + Math.sin(a) * r; return w.Ty(X, Z) !== 'w' && w.H(X, Z) > P.y - .8; }, v = preso ? 6 : solo(.8) && solo(1.6) ? forte ? 16 : 13 : solo(.5) ? 4 : 0; P.kx = Math.cos(a) * v; P.kz = Math.sin(a) * v; J3.pancada(Math.cos(a), Math.sin(a), preso ? .5 : forte ? 1.15 : 1); } else J3.pancada(-Math.cos(P.f), -Math.sin(P.f), .8); P.flash = .15; if (kind === 'luz' && !tinta) G.flash = G.soft ? .15 : .55; if (P.hp <= 0) faint(); else if (!preso) { const sen = kind === 'som' || kind === 'luz'; if (sen) semFlow(); if (tinta) sobe(10, kind); else if (sen) sobe(forte ? 52 : 42, kind); else if (G.cerca > 2 || from?.k === 'sil') sobe(27, 'multidao'); /* esbarrão no meio da multidão */ } return true;
 }
 // ---------- Euforia: sem barra, aparece no contorno do João. Sobe parado, com golpe de som ou de luz e no meio da multidão; andar, rolar e pular descarregam. Em 100 o corpo desliga (freeze).
 export const FLOW = { carga: 10, dura: 5.5, corta: 12, vel: 1.18 };
@@ -119,10 +119,10 @@ export function sobe(v, k) { if (P.fz > 0 || G.cut || G.dead || G.fixo) return; 
 export const semFlow = () => { if (P.fl > 0) { snd.play('semflow'); } P.fl = P.ft = 0; };
 const semFlow2 = () => { P.fl = P.ft = 0; snd.play('semflow'); };
 export function trava(t, kind) {
-  if (P.fz > 0 || G.dead || G.cut || P.st === 'climb') return; if (kind === 'som' && G.save.helm) t *= .5; P.fz = P.fz0 = t; P.fk = kind; semFlow(); P.st = 'trava'; P.gua = null; P.go = null; G.stat.fz = (G.stat.fz || 0) + 1;
+  if (P.fz > 0 || G.dead || G.cut || P.st === 'climb') return; if (kind === 'som' && G.save.helm) t *= .5; P.fz = P.fz0 = t; P.fzt = 0; P.fk = kind; semFlow(); P.st = 'trava'; P.gua = null; P.go = null; G.stat.fz = (G.stat.fz || 0) + 1;
   P.kx = -Math.cos(P.f) * 3.5; P.kz = -Math.sin(P.f) * 3.5; duck.atk = null; snd.play('trava'); snd.muffle(2); shake(.15);
 }
-export const desliga = on => { G.shut = on ? 1 : 0; if (!on) return solta(); P.fz = P.fz0 = 9999; P.fk = 'historia'; P.st = 'trava'; semFlow(); snd.play('trava'); snd.muffle(2); shake(.15); };
+export const desliga = on => { G.shut = on ? 1 : 0; if (!on) return solta(); P.fz = P.fz0 = 9999; P.fzt = 0; P.fk = 'historia'; P.st = 'trava'; semFlow(); snd.play('trava'); snd.muffle(2); shake(.15); };
 const solta = () => { P.fz = 0; P.fzi = 12; /* respiro: a euforia sobe bem devagar para não travar em seguida */ P.eu = P.cheio = 0; P.inv = Math.max(P.inv, .8); if (P.st === 'trava') P.st = 'idle'; snd.muffle(0); for (const k in buf) buf[k] = 0; if (G.dead || G.cut) return; if (duck.on) { snd.play('quack'); fx('heart', duck.x, duck.y + 1.1, duck.z, { vy: 1, life: .9 }); }
   if (!G.save.tF && !G.auto) { G.save.tF = 1; ui.tip('Foi estímulo demais e o corpo desligou por um instante. Ande, role e pule para descarregar a <b>euforia</b> antes que ela encha.', 7); } };
 let pisa = 1; 
@@ -280,7 +280,7 @@ function drawP(dt) { // tempo das poses em tiques de 1/60 s; as poses e a montag
   const Q = J3; J3.inicio(G.hold > 0 ? 0 : dt, P.mv, P, (x, z) => G.w.H(x, z)); const S = G.hideSword ? 0 : comArco() ? 2 : G.save?.sword ? 1 : 0, hm = G.save?.helm ? 1 : 0, sj = G.dirty ? 1 : 0, d = G.hold > 0 ? 0 : dt * 60, ar = P.air > .1, passo = P.mv ? J.anda(P.wk || 0) : null;
   if (P.st !== 'idle' || ar || !S) { P.gua = null; P.ass = 99; } if (P.mv || P.st !== 'idle' || ar) P.pt = 0; else if (!P.gua) P.pt = (P.pt || 0) + d;
  
-  if (P.fz > 0) { const n = Math.floor(P.fz * 26), k = Math.min(1, (P.fz0 - P.fz) / .12); Q.guarda(P.f, hm, { ouv: 1, cb: k < 1 ? 0 : 2, tr: k < 1 ? 0 : 1, bl: k < 1 ? -2 : P.fz > P.fz0 - .7 ? 4 + (n & 1) : 4 + Math.round(Math.sin(G.t * 2.6) * .7), pisca: 1 }, S, sj); }
+  if (P.fz > 0) { const t0 = P.fzt || 0, t1 = P.fz0 - P.fz; P.fzt = t1; J3.encolhe(P.f, hm, t1, G.shut ? 9 : P.fz, S, sj); if (S && t0 < .2 && t1 >= .2) { snd.play('finca'); poeira(P.x - Math.cos(P.f) * .5, P.y, P.z - Math.sin(P.f) * .5, .2); } }
   else if (P.st === 'roll') J3.rola(P.f, hm, P.t);
   else if (P.st === 'climb') { const q = J.anda((P.wt / 8) % 1); Q.guarda(-Math.PI / 2, hm, { al: q.al.map(v => Math.max(0, v) * 1.5), br: 0, esc: 1 }, 0, 0); }
   else if (P.st === 'tiro') Q.tiro(P.f, hm, P.at);
@@ -292,7 +292,7 @@ function drawP(dt) { // tempo das poses em tiques de 1/60 s; as poses e a montag
   else if (S && P.ass < 20) { Q.guarda(P.f, hm, J.assenta(P.ass), 1, sj); P.ass += d; }
   else Q.guarda(P.f, hm, J.parado(P.pt, S === 1), S, sj);
   let sy = 1, sx = 1; if (ar && P.st === 'idle') { sy = clamp(1 + P.vy * .014, .9, 1.1); sx = 2 - sy; }
-  const trem = P.fz > P.fz0 - .7 && P.fz > 0 ? (Math.floor(P.fz * 26) & 1 ? 1 : -1) * (G.soft ? .03 : .0625) : 0, vis = P.fz > 0 || !(P.inv > 0 && Math.floor(G.t * 14) & 1 && !G.dead), glow = P.flash > 0 ? 1.4 : P.fl > 0 ? .5 : .34;
+  const trem = P.fz > P.fz0 - .7 && P.fz > 0 ? (Math.floor(P.fz * 26) & 1 ? 1 : -1) * (G.soft ? .03 : .0625) : 0, vis = P.fz > 0 || !(P.inv > 0 && !(G.t - G.doeu < .42) && Math.floor(G.t * 14) & 1 && !G.dead) /* só começa a piscar depois de mostrar a pancada */, glow = P.flash > 0 ? 1.4 : P.fl > 0 ? .5 : .34;
   J3.fim(P.x + trem, P.y, P.z, sx, sy, vis, glow, G.dead);
   P.sh.position.set(P.x, Math.max(G.w.H(P.x, P.z), -.4) + .03, P.z); const alto = P.st === 'atk' ? J.pose(P.at).z * .04 : 0; P.sh.scale.set(.95 - alto, 1, .6 - alto * .6);
 }
