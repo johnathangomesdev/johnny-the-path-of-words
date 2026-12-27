@@ -3,7 +3,8 @@
 Toda versão nova: mude o número em `js/ui.js` ("Versão …"), acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.33** — na trava o João larga a arma no chão, veste o capuz e segura a cabeça com as duas mãos; animação nova de levar golpe, na direção da pancada.
+- **0.6.34** — cada tufo de grama e flores tem duas metades, que abrem para o João passar pelo meio e fecham atrás dele; a espada não desliza mais sozinha quando ele para.
+- **0.6.33** ([`b50f037`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/b50f037)) — na trava o João larga a arma no chão, veste o capuz e segura a cabeça com as duas mãos; animação nova de levar golpe, na direção da pancada.
 - **0.6.32** ([`2eadb6a`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/2eadb6a)) — roupa do João virou moletom vermelho com capuz nas costas, bolso, cordões e barra canelada; saiu o losango amarelo.
 - **0.6.31** ([`51f6b73`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/51f6b73)) — Esc abre e fecha as opções, com volume, modo suave e qualidade na mesma tela, também durante as conversas.
 - **0.6.30** ([`b1753b1`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/b1753b1)) — poeira da caminhada também no rastro do pato.

@@ -2,7 +2,7 @@ import * as T from './three.min.js';
 import * as J from './joao.js'; import * as J3 from './joao3d.js'; import * as M3 from './monstros3d.js'; import * as F3 from './familia3d.js'; import * as C3 from './coisas3d.js';
 import { Spr } from './coisas3d.js'; import { sombra, aro, onda, racha as rachado } from './pintura.js'; import { TEMPO, PATO, VOO } from './animacoes.js'; import { fotografa } from './fotos.js';
 import * as snd from './audio.js';
-import { World, PIT, K, tex, uPl, uEn, uCa, uTm, MAT, n2, uRa, oM, casca, cascaM } from './world.js';
+import { World, PIT, K, tex, uPl, uEn, uCa, uTm, MAT, n2, uRa, uMe, NM, oM, casca, cascaM } from './world.js';
 import * as ui from './ui.js';
 import { G, CARDS, HOT } from './state.js';
 const rand = (a, b) => a + (b - a) * Math.random(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
@@ -189,9 +189,25 @@ function espalha(d) {
 }
 // sopro: empurrão na grama que volta balançando; força acima de 1 = golpe de espada ou queda (raio maior)
 let nS = 0, sX = 0, sZ = 0; const sopro = (x, z, f) => { uRa.value[nS = (nS + 1) % 8].set(x, z, 0, f); };
+// tufos: cada metade vai para um lado do caminho do João; atrás dele elas fecham, passam do ponto e assentam
+let tufW = null, tfx = 0, tfz = 0, tdx = 1, tdz = 0; const abertos = new Map();
+function stepTufos(dt) {
+  const w = G.w; if (tufW !== w) { tufW = w; abertos.clear(); tfx = P.x; tfz = P.z; } const mx = P.x - tfx, mz = P.z - tfz, m = Math.hypot(mx, mz); tfx = P.x; tfz = P.z; if (m > .008 && m < 1) { tdx = mx / m; tdz = mz / m; }
+  if (w.tufos) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of w.tufos.get((Math.floor(P.x) + i) + ',' + (Math.floor(P.z) + j)) || []) if (!abertos.has(t) && Math.hypot(t.x - P.x, t.z - P.z) < 1.15 && Math.abs(P.y - t.y) < .55) abertos.set(t, { m: [-1, 1].map(s => ({ s, x: 0, z: 0, vx: 0, vz: 0, l: 0 })), dx: 0, dz: 0 });
+  let n = 0; for (const [t, a] of abertos) {
+    const rx = t.x - P.x, rz = t.z - P.z, perto = Math.hypot(rx, rz) < 1.2 && Math.abs(P.y - t.y) < .55;
+    if (perto && Math.abs(a.dx * tdx + a.dz * tdz) < .7) { // entrou ou mudou de rumo: escolhe o lado de cada metade
+      a.dx = tdx; a.dz = tdz; const c = -rx * a.dz + rz * a.dx, q = a.m.map(h => c - (h.s * t.ox + h.x) * a.dz + (h.s * t.oz + h.z) * a.dx); if (Math.abs(c) < .5) { const d = q[1] - q[0], g = Math.abs(d) < .02 ? 1 : Math.sign(d); a.m[1].l = g; a.m[0].l = -g; } else a.m[0].l = a.m[1].l = Math.sign(c); }
+    if (!perto) a.dx = a.dz = 0; let vivo = perto;
+    for (const h of a.m) { let ax = 0, az = 0; if (perto) { const c = -(rx + h.s * t.ox) * a.dz + (rz + h.s * t.oz) * a.dx, al = Math.abs(rx * a.dx + rz * a.dz), k = 1 - clamp((al - .6) / .5, 0, 1) ** 2, e = Math.min(.72, Math.max(0, .46 - h.l * c)) * h.l * k; ax = -a.dz * e; az = a.dx * e; }
+      const abre = Math.hypot(ax, az) > Math.hypot(h.x, h.z) - .02, W = abre ? 24 : 11, Z = abre ? .7 : .3; for (let i = 0; i < 2; i++) { const d = dt / 2; h.vx += ((ax - h.x) * W * W - 2 * Z * W * h.vx) * d; h.vz += ((az - h.z) * W * W - 2 * Z * W * h.vz) * d; h.x += h.vx * d; h.z += h.vz * d; }
+      if (Math.abs(h.x) + Math.abs(h.z) + (Math.abs(h.vx) + Math.abs(h.vz)) * .1 > .012) vivo = true; }
+    if (!vivo || Math.hypot(rx, rz) > 6) { abertos.delete(t); continue; } for (const h of a.m) if (n < NM) uMe.value[n++].set(t.x + h.s * t.ox, t.z + h.s * t.oz, h.x, h.z); }
+  for (; n < NM; n++) uMe.value[n].set(0, -999, 0, 0);
+}
 function stepCena(dt) {
-  stepCacos(dt);
-  for (const v of uRa.value) v.z += dt; const w = G.w; if (Math.hypot(P.x - sX, P.z - sZ) > .55) { sX = P.x; sZ = P.z; if (P.air < .1) sopro(sX, sZ, .8); }
+  stepCacos(dt); stepTufos(dt);
+  for (const v of uRa.value) v.z += dt; const w = G.w; if (Math.hypot(P.x - sX, P.z - sZ) > .55) { sX = P.x; sZ = P.z; if (P.air < .1) sopro(sX, sZ, .3); /* de leve: quem abre os tufos é o stepTufos */ }
   w.obPassa = G.cut || !!P.go; if (P.st === 'roll') quebraEm(P.x, P.z, P.y, .45, .03); else if (!w.obPassa && w.ob[w.i(P.x, P.z)]) quebraEm(P.x, P.z, P.y, .1, 0);
   for (const e of G.en) if (e.def.boss) quebraEm(e.x, e.z, e.y, e.r + .5, 0);
 }
