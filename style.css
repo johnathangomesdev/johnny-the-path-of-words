@@ -43,3 +43,14 @@ label{display:flex;justify-content:space-between;align-items:center;gap:20px;min
 @media(prefers-reduced-motion:reduce){.pop,#dlg.ok::after,#calm.low b{animation:none}}
 body.cut #moves,body.cut #cards,body.cut #touch,body.cut #tip,body.cut #bp{visibility:hidden}.big b{text-align:center}
 @media(max-width:700px){#place{white-space:normal;font-size:24px}#screen.menu .ttl h1{font-size:48px}}
+
+#flw{position:absolute;left:0;bottom:0;height:5px;width:0;background:#a8f4ff}#calm.flw #flw{height:100%;background:#4fd0e8;box-shadow:inset 0 5px #ffffff66}#calm.flw{box-shadow:0 0 0 3px var(--o),0 0 0 6px #a8f4ff,0 0 0 9px var(--o)}#calm.flw::after{display:none}#calm::after{content:'';position:absolute;left:70%;top:0;bottom:0;width:2px;background:#fff9}#calm.lim b{background:#ff7ac8;animation:rit .85s infinite}#calm.mx b{background:#ff4a6a;animation-duration:.5s}#calm.lim{box-shadow:0 0 0 3px var(--o),0 0 0 6px #ff7ac8,0 0 0 9px var(--o)}@keyframes rit{50%{opacity:.6}}
+.mv.lim .slot,#touch button.lim{filter:drop-shadow(0 0 7px #ff7ac8)}#touch [data-t=roll]{display:none}
+#fz{position:absolute;left:0;top:0;font-size:22px;color:#a8bcd8;white-space:nowrap;animation:rs 2.4s ease-in-out infinite}@keyframes rs{0%,100%{opacity:.25}50%{opacity:.8}}
+#hud>*{transition:opacity .9s}.apaga #hud>*{opacity:0;transition-duration:.2s}.apaga .eb,.apaga .dmg,.apaga #banner,.apaga #prompt,.apaga #cast{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#calm.lim b,#fz{animation:none}#fz{opacity:.6}}
+#touch [data-t=bow]{right:206px;bottom:58px}#touch button[hidden],.mv[hidden]{display:none}
+
+.slots.s5 .big{width:104px;height:138px;font-size:25px}.slots.s5 .big img{max-height:72px}@media (max-height:480px),(max-width:700px){.slots.s5 .big{width:62px;height:84px;font-size:15px;padding-top:8px}.slots.s5 .big img{max-height:42px}}
+
+/* brilho contido das cartas */#cast,#gain .big.show{filter:drop-shadow(0 0 7px #ffe9a0cc) drop-shadow(0 0 20px #ffc84d80)}.apaga #cast,.apaga #gain .big.show{filter:none}

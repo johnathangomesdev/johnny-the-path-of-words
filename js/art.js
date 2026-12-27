@@ -142,6 +142,7 @@ function robe(p, o = {}) {
   for (let y = 0; y < H; y++) { const w = (o.big ? 6 : 4) + y * (o.big ? .3 : .28); for (let x = Math.ceil(cx - w); x < cx + w; x++) { const q = (x - cx) / w; c.g.fillStyle = q < -.35 ? p[2] : q < .45 ? p[1] : p[0]; c.g.fillRect(x, by - H + y, 1, 1); } }
   const hy = by - H - (o.big ? 1 : 0), R = o.big ? 9 : 6; ball(c, cx, hy, R, R, p); ball(c, cx, hy + 2, R - 2.5, R - 3, ['#0d0418', '#120e26', '#1d1838']); px(c, o.eye || '#ff5a8a', [cx - 4 + (o.big ? 0 : 1), hy + 1, 2, o.big ? 3 : 2], [cx + 2, hy + 1, 2, o.big ? 3 : 2]);
   if (o.big) { for (let i = 0; i < 12; i++) px(c, i > 8 ? p[2] : p[1], [cx - 9 + i, hy - 6 - i, 18 - i * 1.5 | 0, 1]); px(c, '#f9d32c', [cx - 10, hy - 6, 20, 2]); px(c, '#c98a1a', [cx - 4, by - 14, 8, 2]); }
+  if (o.semCajado) return frame(outline(c, '#0d0418'), cx);
   const sx = o.big ? 38 : 26, sy = o.big ? 8 : 6; px(c, '#5a2f1a', [sx, sy, 2, by - sy]); px(c, '#934b1e', [sx, sy, 1, by - sy]); ball(c, sx + 1, sy - 1, o.big ? 5 : 3.4, o.big ? 5 : 3.4, o.cast ? ['#ff5a8a', '#ffb0d0', '#ffffff'] : ['#7a2aa8', '#b05ae8', '#f0c0ff']); px(c, p[2], [sx - 4, by - (o.big ? 20 : 11), 4, 3]);
   return frame(outline(c, '#0d0418'), cx);
 }
@@ -149,6 +150,15 @@ function crowd(w) { // o chefe das multidões: um monte de silhuetas que anda ju
   const c = cv(84, 70), P = [['#1a0f33', '#33205c', '#5a3f94'], ['#0f1a33', '#20335c', '#3f5f94'], ['#2a0f2a', '#4c1f50', '#843f8a']]; seed(41); const L = []; for (let i = 0; i < 26; i++) { const t = i / 26, a = i * 2.4; L.push([42 + Math.cos(a) * (32 - t * 6) * Math.sqrt(rnd()), 16 + t * 42, i]); }
   L.sort((a, b) => a[1] - b[1]).forEach(([x, y, i]) => { const d = cv(84, 70), j = (i + w) % 2; ball(d, x, y + 6, 6.5, 7, P[i % 3]); ball(d, x, y - 3 - j, 5.5, 5.8, P[i % 3]); px(d, i % 5 ? '#eafcff' : '#ff5a8a', [x - 3 | 0, y - 4 - j | 0, 2, 3], [x + 1 | 0, y - 4 - j | 0, 2, 3]); outline(d, '#0d0418'); c.g.drawImage(d, 0, 0); });
   px(c, '#f9d32c', [34, 2, 2, 5], [41, 0, 2, 7], [48, 2, 2, 5], [34, 6, 16, 3]); return frame(outline(c, '#0d0418'), 42);
+}
+// o mestre ligado ao mago: corneta (som) numa mão, lampião (luz) na outra e um manto feito de gente (multidão)
+function mestre(w, ab) {
+  const c = cv(92, 82), R = ['#2a0f2a', '#5c2450', '#94407c'], b = robe(R, { big: 1, eye: ab ? '#ffffff' : '#ffd23f', semCajado: 1 }).c; c.g.drawImage(b, 25, 6, 46, 48);
+  const m = crowd(w).c; c.g.drawImage(m, 6, 34, 72, 35, 9, 45, 72, 35);
+  px(c, R[1], [16, 34, 18, 5], [57, 34, 18, 5]); px(c, R[2], [16, 34, 18, 2], [57, 34, 18, 2]);
+  for (let i = 0; i < 17; i++) { const r = 1.5 + i * i * .034; px(c, i > 14 ? '#fff6c0' : i % 5 === 3 ? '#8a55c8' : '#f9d32c', [18 - i, Math.round(33 - i * .7 - r), 1, Math.ceil(r * 2)]); px(c, '#c98a1a', [18 - i, Math.round(33 - i * .7 + r - 1), 1, 1]); }
+  px(c, '#5a2f1a', [74, 22, 2, 14]); px(c, '#c98a1a', [70, 18, 11, 2], [70, 32, 11, 2]); ball(c, 75, 25, ab ? 7 : 5, ab ? 7 : 5, ab ? ['#ffd23f', '#fff6c0', '#ffffff'] : ['#c98a1a', '#ffd23f', '#fff6c0']);
+  return frame(outline(c, '#0d0418'), 46);
 }
 export function enemies() {
   const two = (f, ...a) => [f(...a, 0), f(...a, 1)];
@@ -162,11 +172,16 @@ export function enemies() {
     sil0: { a: two(shade, 0) }, sil1: { a: two(shade, 1) }, sil2: { a: two(shade, 2) },
     conj: { a: [robe(['#2a1450', '#4a2a80', '#7a50b8'])], o: [robe(['#2a1450', '#4a2a80', '#7a50b8'], { cast: 1 })] },
     mago: { a: [robe(['#1a1040', '#33246a', '#5a48a0'], { big: 1 })], o: [robe(['#1a1040', '#33246a', '#5a48a0'], { big: 1, cast: 1 })] },
-    multi: { a: two(crowd) },
+    mestre: { a: [mestre(0), mestre(1)], o: [mestre(0, 1), mestre(1, 1)] },
   };
 }
 // ---------- objetos ----------
+// ---------- arco das flechas que pintam de escuro ----------
+const bowc = {}, arrc = {}, giro = (memo, ang, fn, W) => { const i = ((Math.round(ang / (Math.PI * 2) * 32) % 32) + 32) % 32; if (!memo[i]) { const c = cv(W, W); weaponPx(c, W / 2, W / 2, i / 32 * Math.PI * 2, fn, 20); memo[i] = frame(outline(c), W / 2, W / 2); } return memo[i]; };
+export const bow = (ang, puxa = 0) => { const p = Math.round(puxa * 4) / 4; return giro(bowc[p] ||= {}, ang, (u, v) => { const a = Math.abs(v), q = .049 + .014 * p, k = 3.6 - a * a * q; if (a > 9) return null; if (Math.abs(u - k) < 1.4 - a * .04) return a < 1.6 ? (a < .8 ? '#fff08a' : '#f9d32c') : a > 7.6 ? '#f9d32c' : u > k ? '#d8b8ff' : '#7a4fc0'; const n = -.4 - 5.5 * p, t = 3.6 - 81 * q; return Math.abs(u - (n + (t - n) * a / 9)) < .6 ? '#eafcff' : null; }, 48); };
+export const arrow = ang => giro(arrc, ang, (u, v) => { const a = Math.abs(v); if (u > 4 && u < 9 && a < (9 - u) * .6) return a < 1 ? '#5a3f94' : '#1a0f33'; if (u >= -7 && u <= 4 && a < .8) return '#b46529'; if (u < -5 && u > -9 && a < 2) return '#b890f0'; return null; }, 32);
 export const ITEM = {
+  arco: () => bow(-Math.PI / 4, 0),
   laco: () => frame(art(['rR...Rr', 'RPR.RPR', 'RPPrPPR', 'RPR.RPR', 'rR.R.Rr', '..R.R..', '.rR.Rr.'], { r: '#c8305a', R: '#ff5a8a', P: '#ffb0c8' })),
   lenco: () => frame(art(['..vVVVv...', '.vVLLVVv..', 'vVLVVvVVv.', '.vVVv.vVVv', '..vVv..vVv', '...v....v.'], { v: '#5a3a9a', V: '#7a4fc0', L: '#b890f0' })),
   relogio: () => frame(art(['...oo...', '..oyyo..', '.oyWWyo.', 'oyWkWWyo', 'oyWkkWyo', 'oyWWWWyo', '.oyWWyo.', '..oooo..'], { o: '#a86a10', y: '#f9d32c', W: '#fff6e0', k: '#1d1020' })),
@@ -185,6 +200,8 @@ const ICO = {
   calma: ['..bbbbbb....', '.bBBBBBBb...', 'bBB....BBb..', 'bB......Bb..', '...bbb..Bb..', '..bBBBb.Bb..', '..bB....Bb..', '..bBb..BBb..', '...bBBBBb...', '....bbbb....'],
   ajuda: ['.r..r..r....', '.RR.R.RR....', '.fff.fff....', '.ffffffff...', '.ffffffff.f.', '.fffffffff..', '..ffffffff..', '..Ffffffff..', '...FffffF...', '...bBBBBb...'],
   onde: ['...yyyyy....', '..yYYYYYy...', '.yYy..yYYy..', '..y....yYy..', '......yYYy..', '.....yYYy...', '.....yYy....', '............', '.....yYy....', '.....yyy....'],
+  estou: ['....tttt....', '...tffffFt..', '...fkffkf...', '...ffffff...', '....FFFF....', '..rrryyrrr..', '.f.rryyrr.f.', '...rryyrr...', '...bb..bb...', '...gg..gg...'],
+  aqui: ['...rrrrr....', '..rRRRRrr...', '..rRwwRRr...', '..rRwwRRr...', '..rrRRRrr...', '...rrRrr....', '....rrr.....', '.oo..r..oo..', '.o.......o..', '..ooooooo...'],
   dash: ['.....BB.....', '......BB....', 'bbb....BB...', '...BBBBBBB..', '.bbbbbbBBBB.', '...BBBBBBB..', 'bbb....BB...', '......BB....', '.....BB.....'],
   rolar: ['...GGGGG....', '..GggggGG...', '.Gg....gGG..', '.G......gG..', '.g....G.gG..', '.....GG.gG..', '....GGGGg...', '.....GGg....', '......G.....'],
   pular: ['.....yy.....', '....yYYy....', '...yYYYYy...', '..yyyYYyyy..', '....yYYy....', '....yYYy....', '....yooy....', '............', '..qqqqqqqq..'],
@@ -194,8 +211,8 @@ const ICO = {
 const url = {}, head = f => { const c = cv(16, 13); c.g.drawImage(f.c, 0, 0, 16, 12, 0, 0, 16, 12); return c; };
 export function icon(n) {
   if (url[n]) return url[n]; let c;
-  if (n === 'eu') c = joaoHead(0); else if (n === 'joao') c = joaoHead(0); else if (n === 'joaoelmo') c = joaoHead(1); else if (n === 'pato') c = duckHead(); else if (n === 'espada') c = swordIcon();
-  else if (n === 'mae') c = head(FAM.mae(1)); else if (n === 'pai') c = head(FAM.pai()); else if (n === 'irma') c = head(FAM.irma(1));
-  else if (n === 'rei') c = king(1).c; else if (n === 'colosso') c = beetle({ k: 1.2, w: 1, hot: 1 }).c; else if (n === 'mago') c = robe(['#1a1040', '#33246a', '#5a48a0'], { big: 1 }).c; else if (n === 'borboleta') c = flyFrames()[0].c; else if (ITEM[n]) c = ITEM[n]().c;
+  if (n === 'eu') c = joaoHead(0); else if (n === 'joao') c = joaoHead(0); else if (n === 'joaoelmo') c = joaoHead(1); else if (n === 'pato') c = liga.pato(); else if (n === 'espada') c = swordIcon();
+  else if (n === 'mae' || n === 'pai' || n === 'irma') c = liga.rosto(n);
+  else if (n === 'rei' || n === 'colosso' || n === 'mestre' || n === 'mago') c = liga.chefe(n); else if (n === 'borboleta') c = flyFrames()[0].c; else if (ITEM[n]) c = ITEM[n]().c;
   else c = art(ICO[n], IP); return url[n] = c.toDataURL();
 }

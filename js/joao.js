@@ -1,6 +1,6 @@
 // João Carlos em peças separadas (cabeça, tronco, pernas, mãos) + a espada, montados a cada quadro na ordem certa de profundidade.
 // 5 desenhos; os 3 da esquerda são espelhados. A mão ESQUERDA dele segura a espada em todas as direções.
-import { cv, frame, outline, blade, sword, OUT, liga } from './art.js';
+import { cv, frame, outline, blade, sword, bow, arrow, OUT, liga } from './art.js';
 const PAL = {'0': '#24122a', '1': '#4a2420', '2': '#7a4028', '3': '#b06a3a', 'V': '#d4dcea', 'W': '#ffffff', 'b': '#d98a62', 'c': '#f3bd92', 'd': '#ffe6cc', 'f': '#17804a', 'g': '#2fc25b', 'h': '#a4f58c', 'n': '#d9921c', 'o': '#f9cb2e', 'p': '#fff08a', 'r': '#6b1430', 's': '#a5262c', 't': '#d83a3a', 'u': '#ff7a5a', 'w': '#16295c', 'x': '#1f4f94', 'y': '#3f82cc', 'z': '#8fd0f6'};
 const PECA = {
   cab: {'S': [5, 6, ['....000000', '..0022222200', '.023332222110', '02332222111110', '02220011001110', '0221c0dd0d1110', '011cddddddc110', '0c1cd0dd0dc1b0', '.0ccd0dd0dcc0', '..0cddddddc0', '...00dddd00']], 'SE': [5, 5, ['....000000', '...022222200', '..03332222210', '.0332222211110', '01222221111010', '01222200dd0210', '012221dddddc10', '01111dd0dd0cc0', '00d11dd0dd0cc0', '.0ddcddddddc0', '..00ccddddc0', '...000ccc00']], 'E': [5, 5, ['....000000', '...022222200', '..03332222210', '.033222222110', '.0222222200c0', '011222221ddc0', '01122221dd0c0', '.0111111dd0c0', '.011bd1cdddc0', '..000cccdddc0', '....00ccc000']], 'NE': [5, 5, ['....000000', '..002222220', '.02333222220', '.033222222210', '0122222222210', '0122222222210', '0122222222210', '0112222221110', '.0111221111d0', '..011111111c0', '...001111100']], 'N': [5, 5, ['....000000', '..0022222200', '.023332222220', '0233222222220', '02222222222210', '02222222222210', '02222222222210', '0d2222222211d0', '0b2222221111b0', '.001111111100', '..0001111000']]},
@@ -11,8 +11,8 @@ const PECA = {
 };
 // direção: [desenho, espelha, lado da espada, guarda, mão da espada, mão livre, ordem de trás para a frente]
 const V = {'S': ['S', 0, 1, [4, 9], [7, 8], [-4, 3], ['espada', 'pernas', 'tronco', 'cabeca', 'livre', 'cabo']], 'SE': ['SE', 0, 1, [4, 9], [7, 8], [-3, 3], ['espada', 'cabo', 'pernas', 'tronco', 'cabeca', 'livre']], 'E': ['E', 0, 1, [4, 9], [7, 8], [0, 3], ['espada', 'cabo', 'pernas', 'tronco', 'cabeca', 'livre']], 'NE': ['NE', 0, -1, [-4, 9], [-7, 8], [5, 3], ['livre', 'pernas', 'tronco', 'cabeca', 'espada', 'cabo']], 'N': ['N', 0, -1, [-4, 9], [-7, 8], [5, 3], ['livre', 'pernas', 'tronco', 'cabeca', 'espada', 'cabo']], 'NW': ['NE', 1, -1, [-4, 9], [-7, 8], [5, 3], ['livre', 'pernas', 'tronco', 'cabeca', 'espada', 'cabo']], 'W': ['E', 1, -1, [2, 6], [0, 4], null, ['pernas', 'tronco', 'cabeca', 'espada', 'cabo']], 'SW': ['SE', 1, 1, [4, 9], [7, 8], [-5, 3], ['espada', 'livre', 'pernas', 'tronco', 'cabeca', 'cabo']]};
-const ROT = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'], TAU = Math.PI * 2, RAD = Math.PI / 180, R = v => Math.floor(v + .5), LINHA = '#24122a';
-export const oct = a => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+const ROT = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'], TAU = Math.PI * 2, RAD = Math.PI / 180, liso = { on: 0 }, R = v => liso.on ? v : Math.floor(v + .5), LINHA = '#24122a';
+export { liso }; export const oct = a => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
 const pinta = (g, [x0, y0, rows], f) => rows.forEach((r, j) => [...r].forEach((k, i) => { if (k !== '.' && (!f || f(k))) { g.fillStyle = PAL[k]; g.fillRect(x0 + i, y0 + j, 1, 1); } }));
 const memo = {}, peca = (n, d, m, pisca) => {
   const id = n + d + m + pisca; if (memo[id]) return memo[id]; const c = cv(24, 24), p = PECA[n][d]; if (m) { c.g.translate(24, 0); c.g.scale(-1, 1); } pinta(c.g, p);
@@ -72,6 +72,7 @@ const KF = [
   [240, cai, { el: 140, inc: -1, cb: 0, ax: 12 }],
 ];
 export const FIM = [57, 102, 240], INI = [0, 57, 102], BATE = [37, 83, 165], MIRA = [26, 72, 145];
+export const ritmo = t => t < 102 ? 1 : t < 157 ? 2.2 : t < 172 ? 1 : 3.2;
 export function pose(t) {
   const P = { ...BASE }; let pr = 0; for (const [tk, fn, mu] of KF) { if (t >= tk) { Object.assign(P, mu); pr = tk; continue; } const q = Math.max(0, (t - pr) / (tk - pr)), k = fn(q); for (const c in mu) { const v = mu[c]; if (c === 'gi') { if (k > .45) P.gi = v; } else if (c === 'olho' || c === 'treme') P[c] = v; else P[c] += (v - P[c]) * k; } break; }
   if (t > 165 && t < 200) P.el += 4 * Math.exp(-(t - 165) / 9) * Math.sin((t - 165) * 1.5); return P;
@@ -82,14 +83,24 @@ const ASS = [[4, cai, { tr: 1, cb: 2, bl: 4, pisca: 1 }], [9, lin, { tr: 1, cb: 
 const NUA = [[30, vai, { cb: 1 }], [60, vai, { cb: 0 }], [90, vai, { cb: 1 }], [116, vai, { cb: 0 }], [117, lin, { pisca: 1 }], [122, lin, { pisca: 1 }], [123, lin, { pisca: 0 }]];
 export const parado = (t, armado) => armado ? kf(PAR, t % 180) : kf(NUA, t % 124), assenta = t => kf(ASS, t);
 export function anda(ph) { // ph: 0 a 1; sobe devagar, pisa pesado, e a espada vem atrasada
-  const p = Math.floor(ph * 8) / 8 * TAU, s = Math.sin(p), lf = q => Math.max(0, Math.cos(q)) * 1.7, z = R(1.2 * Math.max(0, Math.cos(2 * p + .5))), dn = Math.max(0, -Math.cos(2 * p + .2)), q = Math.cos(2 * (p - 2.15));
+  const p = (liso.on ? ph : Math.floor(ph * 8) / 8) * TAU, s = Math.sin(p), lf = q => Math.max(0, Math.cos(q)) * 1.7, z = R(1.2 * Math.max(0, Math.cos(2 * p + .5))), dn = Math.max(0, -Math.cos(2 * p + .2)), q = Math.cos(2 * (p - 2.15));
   return { pe: [2.4 * s, -2.4 * s], al: [lf(p) - z, lf(p + Math.PI) - z], z, bl: R(1.9 * Math.max(0, q) - Math.max(0, -q)), br: 1.7 * s, cb: R(1.3 * dn), tr: R(.7 * dn) };
 }
 // ---------- montagem em 5 camadas ----------
 const W = 172, H = 172, FX = 86, FY = 102, nova = () => frame(cv(W, H), FX, H - FY);
 export const CAM = { rastroT: nova(), tras: nova(), corpo: nova(), frente: nova(), rastroF: nova() }; let sig = ''; const cheia = {};
 const bota = (l, c, x, y, flip) => { const g = CAM[l].c.g; cheia[l] = 1; if (flip) { g.save(); g.translate(R(x) + c.width, R(y)); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore(); } else g.drawImage(c, R(x), R(y)); };
-const limpa = () => { for (const l in CAM) if (cheia[l] !== 0) { CAM[l].c.g.clearRect(0, 0, W, H); if (CAM[l].t) CAM[l].t.needsUpdate = true; cheia[l] = 0; } }, sobe = () => { for (const l in CAM) if (cheia[l] && CAM[l].t) CAM[l].t.needsUpdate = true; };
+const limpa = () => { for (const l in CAM) if (cheia[l] !== 0) { CAM[l].c.g.clearRect(0, 0, W, H); if (CAM[l].t) CAM[l].t.needsUpdate = true; cheia[l] = 0; } }, sobe = () => { apara(); for (const l in CAM) if (cheia[l] && CAM[l].t) CAM[l].t.needsUpdate = true; };
+// O que está atrás do corpo (espada, arco, mão) pode ter a cor coberta e só a borda escura à mostra, colada no contorno dele.
+// Fica só a borda que ainda tem cor visível ao lado; farelos de até 2 pixels de cor também saem.
+const AX = FX - 22, AY = FY - 36, AW = 44, AH = 46, viz = [-AW - 1, -AW, -AW + 1, -1, 1, AW - 1, AW, AW + 1];
+function apara() {
+  if (!cheia.tras || !cheia.corpo) return; const a = CAM.tras.c.g.getImageData(AX, AY, AW, AH).data, b = CAM.corpo.c.g.getImageData(AX, AY, AW, AH).data, n = AW * AH, v = new Uint8Array(n); // 1 = borda à mostra, 2 = cor à mostra
+  for (let i = 0, q = 0; i < n; i++, q += 4) if (a[q + 3] > 127 && b[q + 3] < 128) v[i] = a[q] + a[q + 1] + a[q + 2] < 120 ? 1 : 2;
+  const borda = i => { const x = i % AW; return x === 0 || x === AW - 1 || i < AW || i >= n - AW; }, visto = new Uint8Array(n), tira = i => { v[i] = 0; CAM.tras.c.g.clearRect(AX + i % AW, AY + (i / AW | 0), 1, 1); };
+  for (let i = 0; i < n; i++) if (v[i] === 2 && !visto[i]) { const p = [i]; let fora = 0; visto[i] = 1; for (let k = 0; k < p.length; k++) { if (borda(p[k])) { fora = 1; continue; } for (const d of viz) { const j = p[k] + d; if (v[j] === 2 && !visto[j]) { visto[j] = 1; p.push(j); } } } if (!fora && p.length < 3) p.forEach(tira); }
+  for (let i = 0; i < n; i++) if (v[i] === 1 && !borda(i) && !viz.some(d => v[i + d] === 2)) { const x = i % AW, y = i / AW | 0; let perto = 0; for (let dy = -2; dy <= 2 && !perto; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < AW && Y < AH && b[(Y * AW + X) * 4 + 3] > 127) { perto = 1; break; } } if (perto) tira(i); }
+}
 export const temCamada = l => !!cheia[l];
 const mao = (l, x, y) => bota(l, MAO, x - 2, y - 2);
 function corpo(D, helm, f, l, o) { // o: pe, al, incx, incy, tr, cb, pisca, z
@@ -98,15 +109,18 @@ function corpo(D, helm, f, l, o) { // o: pe, al, incx, incy, tr, cb, pisca, z
   bota('corpo', peca('tro', b, m, 0), FX - 12 + ix * .5, y - 22 + (o.tr || 0) + iy * .4); bota('corpo', peca(helm ? 'elmo' : 'cab', b, m, o.pisca ? 1 : 0), FX - 12 + ix, y - 22 + (o.cb || 0) + iy);
 }
 // espada no ombro (ou sem espada)
+// arco: aponta sempre para onde ele olha; SW, W e NE são o espelho exato de SE, E e NW
+const VA = D => { const b = { SW: 'SE', W: 'E', NE: 'NW' }[D], v = V[b || D], o = v[6], sg = Math.sign(v[4][0]) || 1, c = [v[4][0] + sg, v[4][1]], e = b ? -1 : 1; return { e, c, sg, q: v[5], o, tras: o.indexOf('espada') < o.indexOf('tronco') }; };
 export function guarda(ang, helm, P, armado, suja) {
   const i = oct(ang), D = ROT[i], k = 'g' + i + helm + armado + suja + JSON.stringify(P); if (k === sig) return; sig = k; limpa(); const f = [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)], [, , l, g, c, q, o] = V[D], y = FY - (P.z || 0), bl = P.bl || 0, br = P.br || 0, ci = o.indexOf('tronco'), cam = n => o.indexOf(n) < ci ? 'tras' : 'frente';
-  const livre = s => q && mao(cam('livre'), FX + q[0] + f[0] * br * s, y - (q[1] - f[1] * br * .6 * s + Math.abs(br) * .3)); corpo(D, helm, f, 0, P);
-  if (armado) o.forEach(n => { if (n === 'espada') bota(cam(n), sword(-Math.PI * .79, suja, 2).c, FX + g[0] - 42, y - g[1] - 42 + bl, l < 0); else if (n === 'cabo') mao(cam(n), FX + c[0], y - c[1] + bl); else if (n === 'livre') livre(1); });
-  else { livre(1); const s = { S: 4, SE: 4, NE: -5, N: -5, NW: -4, W: 0, SW: 3 }[D]; if (s !== undefined) mao(D[0] === 'N' ? 'tras' : 'frente', FX + s - f[0] * br, y - 3 - f[1] * br * .6); }
+  const livre = s => P.ouv ? mao('frente', FX + (q ? Math.sign(q[0]) || -1 : -1) * 6, y - 11 + (P.cb || 0)) : q && mao(cam('livre'), FX + q[0] + f[0] * br * s, y - (q[1] - f[1] * br * .6 * s + Math.abs(br) * .3)); corpo(D, helm, f, 0, P);
+  if (armado === 2) { const a = VA(D), hx = FX + a.c[0], hy = y - a.c[1] - 1 + bl, an = (a.sg > 0 ? 12 : 168) * RAD; const cm = n => a.o.indexOf(n) < a.o.indexOf('tronco') ? 'tras' : 'frente', X = x => a.e < 0 ? 2 * FX - x : x; a.o.forEach(n => { if (n === 'espada') { const x = R(hx - Math.cos(an) * 3.6 - 24); bota(cm(n), bow(an).c, a.e < 0 ? 2 * FX - x - 48 : x, hy - Math.sin(an) * 3.6 - 24, a.e < 0); } else if (n === 'cabo') mao(cm(n), X(hx), hy); else if (n === 'livre') { const w = a.q; if (P.ouv) livre(1); else if (w) mao(cm(n), FX + a.e * w[0] + f[0] * br, y - (w[1] - f[1] * br * .6 + Math.abs(br) * .3)); } }); }
+  else if (armado) o.forEach(n => { if (n === 'espada') bota(cam(n), sword(-Math.PI * .79, suja, 2).c, FX + g[0] - 42, y - g[1] - 42 + bl, l < 0); else if (n === 'cabo') mao(cam(n), FX + c[0], y - c[1] + bl); else if (n === 'livre') livre(1); });
+  else if (P.ouv) { mao('frente', FX - 6, y - 11 + P.cb); mao('frente', FX + 6, y - 11 + P.cb); } else { livre(1); const s = { S: 4, SE: 4, NE: -5, N: -5, NW: -4, W: 0, SW: 3 }[D]; if (s !== undefined) mao(D[0] === 'N' ? 'tras' : 'frente', FX + s - f[0] * br, y - 3 - f[1] * br * .6); }
   sobe();
 }
 const vec = (a, el) => { const e = el * RAD; return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]; };
-const geo = (F, P) => { const d = vec(F + P.a * RAD, P.el), l = [-Math.sin(F), Math.cos(F)], q = P.inc * .6, w = P.lat * .8; return [[d[0] * P.r + Math.cos(F) * q + l[0] * w, d[1] * P.r + Math.sin(F) * q + l[1] * w, 5 + 9 * Math.max(0, d[2]) + P.z], d]; };
+export const geo = (F, P) => { const d = vec(F + P.a * RAD, P.el), l = [-Math.sin(F), Math.cos(F)], q = P.inc * .6, w = P.lat * .8; return [[d[0] * P.r + Math.cos(F) * q + l[0] * w, d[1] * P.r + Math.sin(F) * q + l[1] * w, 5 + 9 * Math.max(0, d[2]) + P.z], d]; };
 // ponta da lâmina no chão, em unidades do mundo a partir dos pés
 export const ponta = (F, t, r = 38) => { const [h, d] = geo(F, pose(t)); return [(h[0] + d[0] * r) / 16, (h[1] + d[1] * r) / 16]; };
 const BR = 0xffffffff, AC = 0xfff6d08f, AE = 0xffcc823f, bufs = [0, 1].map(() => { const c = cv(W, H), d = c.g.createImageData(W, H); return { c, d, u: new Uint32Array(d.data.buffer), n: 0 }; });
@@ -126,6 +140,15 @@ export function golpe(F, helm, P, { w = 0, t = -1, suja = 0, passo } = {}) {
   bota(cam(ke), lamina(an, R(s * 25) / 25, suja), hx + ca * 2.4 - 50, hy + sa * 2.4 - 50); mao(cam(Math.max(ke + .01, h[1])), hx, hy); if (w < .6) mao(cam(Math.max(ke + .02, h[1] + .01)), hx - ca * 3.2, hy - sa * 3.2);
   if (t >= 0) { const v0 = geo(F, pose(Math.max(t - 2, 0)))[1], v = Math.acos(Math.max(-1, Math.min(1, v0[0] * d[0] + v0[1] * d[1] + v0[2] * d[2]))) / RAD / 2; if (v > 4.5) rastro(F, t, P); }
   sobe();
+}
+// tiro: ergue o arco, puxa a corda com o corpo indo para tras, segura, solta e o arco pula na mao (tique = 1/60 s)
+export function tiro(F, helm, t) {
+  sig = ''; limpa(); const i = oct(F), D = ROT[i], f = [Math.cos(F), Math.sin(F)], q = (a, b, k = vai) => k(Math.max(0, Math.min(1, (t - a) / (b - a)))), sobeA = q(0, 5, sai), pux = t < 16 ? q(3, 12, vai) : 0, sol = t >= 16 ? Math.exp(-(t - 16) / 5) : 0, volta = q(28, 40), inc = -2 * pux + 1.8 * sol, vib = t >= 12 && t < 16 ? (Math.floor(t) & 1 ? .5 : 0) : 0;
+  const cb = t < 16 ? R(pux) : R(sol * 1.4), firme = sobeA * (1 - volta);
+  corpo(D, helm, f, 0, { pe: [-2 * firme, 2 * firme], al: [0, 0], incx: f[0] * inc, incy: f[1] * inc * .5, tr: R(pux * .6), cb, pisca: t >= 16 && t < 20 });
+  const va = VA(D), c = [va.c[0] * va.e, va.c[1]], sg = va.sg * va.e, a1 = Math.atan2(f[1] * .77, f[0]), a0 = (sg > 0 ? 12 : 168) * RAD, w = Math.max(1 - sobeA, volta), df = Math.atan2(Math.sin(a0 - a1), Math.cos(a0 - a1)), an = a1 + df * w - sol * .16 * sg, r = 8 + sol * 1.5, hx = FX + f[0] * r * (1 - w) + c[0] * w, hy = FY + (f[1] * r * .77 - 7) * (1 - w) - (c[1] + 1) * w, ca = Math.cos(an), sa = Math.sin(an), L = w > .5 ? va.tras ? 'tras' : 'frente' : f[1] < -.2 ? 'tras' : 'frente', gx = hx - ca * 3.6, gy = hy - sa * 3.6, no = -.4 - 5.5 * pux;
+  bota(L, bow(an, pux).c, gx - 24, gy - 24); if (t > 2 && t < 16) bota(L, arrow(an).c, gx + ca * (no + 8.5) - 16, gy + sa * (no + 8.5) - 16); mao(L, hx, hy);
+  if (w < .7) { const k = t < 16 ? no : no - 7 * sol; mao(L, gx + ca * k + vib, gy + sa * k); } sobe();
 }
 export const BASEP = BASE;
 export const mistura = (P, w) => { const o = {}; for (const c in BASE) o[c] = c === 'a' || c === 'el' || c === 'r' ? P[c] : c === 'gi' ? (w > .35 ? 0 : P.gi) : P[c] + (BASE[c] - P[c]) * w; o.olho = P.olho && w < .5; o.treme = 0; return o; };

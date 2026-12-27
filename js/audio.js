@@ -1,25 +1,43 @@
-// Som todo sintetizado. Nada agudo nem repentino: o jogo fala de sensibilidade sonora e não pode machucar quem joga.
+// Efeitos gravados em som/*.mp3 (tabela G); música, passo, puxar o arco e bip são sintetizados, e o sintetizado também cobre um arquivo que falhar. Nada agudo nem repentino: o jogo fala de sensibilidade sonora e não pode machucar quem joga.
 let ac, master, music, fx, lp, on = false; export const vol = { geral: .7, musica: .6, efeitos: .7 };
 export function start() {
   if (on) { ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  try { ac = new C(); } catch { return; } on = true; master = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; const k = ac.createDynamicsCompressor(); music = ac.createGain(); fx = ac.createGain(); music.connect(lp); fx.connect(lp); lp.connect(k); k.connect(master); master.connect(ac.destination); apply(); next = ac.currentTime + .1; setInterval(tick, 60);
+  try { ac = new C(); } catch { return; } on = true; master = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; const k = ac.createDynamicsCompressor(); music = ac.createGain(); fx = ac.createGain(); music.connect(lp); fx.connect(lp); lp.connect(k); k.connect(master); master.connect(ac.destination); apply(); next = ac.currentTime + .1; setInterval(tick, 60); seco = ac.createGain(); seco.connect(k); carrega(); apply();
 }
-export function apply() { if (!on) return; master.gain.value = vol.geral; music.gain.value = vol.musica * .55; fx.gain.value = vol.efeitos * .7; }
-export const muffle = x => { if (on) lp.frequency.setTargetAtTime(x ? 520 : 9000, ac.currentTime, .25); };
+export function apply() { if (!on) return; master.gain.value = vol.geral; music.gain.value = vol.musica * .55; fx.gain.value = vol.efeitos * .7; if (seco) seco.gain.value = fx.gain.value; }
+export const muffle = x => { if (on) lp.frequency.setTargetAtTime(x ? 170 : 9000, ac.currentTime, x ? .08 : .5); };
 export const pause = p => { if (on) p ? ac.suspend() : ac.resume(); };
 function tone(f, d, { t = 0, to = f, type = 'sine', v = .2, a = .008, out = fx } = {}) { const T = ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), T + d); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.exponentialRampToValueAtTime(.0008, T + d); o.connect(g); g.connect(out); o.start(T); o.stop(T + d + .02); }
 let nb; function noise(d, f, { t = 0, to = f, q = 1, v = .2, type = 'bandpass' } = {}) { if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const x = nb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const T = ac.currentTime + t, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, T); b.frequency.exponentialRampToValueAtTime(to, T + d); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + .012); g.gain.exponentialRampToValueAtTime(.0008, T + d); s.connect(b); b.connect(g); g.connect(fx); s.start(T, Math.random()); s.stop(T + d + .02); }
 const S = {
+  puxa: () => tone(150, .2, { to: 300, v: .05, type: 'triangle' }), troca: () => { tone(420, .08, { to: 700, v: .1 }); tone(840, .12, { t: .07, v: .08 }); },
+  arco: () => { tone(260, .09, { to: 520, v: .12 }); tone(900, .16, { to: 240, t: .05, v: .07 }); },
+  flow: () => [523, 659, 784, 988, 1175].forEach((f, i) => tone(f, .55, { t: i * .055, v: .1 })), semflow: () => tone(620, .25, { to: 380, v: .07 }), ritmo: () => [440, 587, 740].forEach((f, i) => tone(f, .5, { t: i * .07, v: .1 })), trava: () => { tone(1900, .9, { to: 1500, v: .05 }); tone(120, .5, { to: 60, type: 'triangle', v: .3 }); }, cerco: () => tone(92, .22, { to: 74, type: 'triangle', v: .22 }),
   swing: () => noise(.18, 700, { to: 2200, v: .22 }), swing3: () => { noise(.32, 400, { to: 2400, v: .3 }); tone(180, .3, { to: 90, v: .12 }); },
   hit: () => { noise(.09, 1500, { to: 500, v: .3 }); tone(170, .13, { to: 60, type: 'triangle', v: .35 }); }, kill: () => { tone(320, .25, { to: 70, type: 'triangle', v: .25 }); noise(.2, 900, { to: 200, v: .2 }); },
   hurt: () => { tone(200, .22, { to: 90, type: 'triangle', v: .35 }); }, jump: () => tone(230, .16, { to: 460, v: .16 }), land: () => noise(.09, 260, { to: 120, v: .25, type: 'lowpass' }), dash: () => noise(.2, 500, { to: 1500, v: .25 }), roll: () => noise(.28, 420, { to: 240, v: .24 }),
-  finca: () => { tone(95, .22, { to: 48, type: 'triangle', v: .3 }); noise(.12, 500, { to: 160, v: .2, type: 'lowpass' }); }, arrasta: () => noise(.26, 380, { to: 900, v: .09, q: 2 }),
+  finca: () => { tone(95, .22, { to: 48, type: 'triangle', v: .3 }); noise(.12, 500, { to: 160, v: .2, type: 'lowpass' }); }, finca3: () => S.finca(),
+  quebraM: () => { noise(.05, 2600, { to: 900, v: .4 }); noise(.22, 700, { to: 220, v: .4, t: .02 }); tone(210, .09, { to: 90, type: 'triangle', v: .4 }); [.07, .12, .19].forEach((t, i) => tone(330 - i * 60, .05, { to: 180, type: 'triangle', v: .16, t })); }, quebraV: () => { noise(.06, 5200, { to: 2600, v: .4 }); noise(.2, 3000, { to: 1400, v: .16, t: .03 }); [0, .05, .09, .15, .21].forEach((t, i) => tone(1500 + (i * 577) % 1300, .07, { to: 1100, type: 'triangle', v: .11, t })); },
   step: () => noise(.05, 420 + Math.random() * 160, { v: .06, type: 'lowpass' }), eco: () => { tone(150, .5, { to: 95, type: 'sawtooth', v: .1 }); tone(226, .45, { to: 140, type: 'triangle', v: .12, t: .03 }); }, tremor: () => { tone(70, .7, { to: 34, v: .5 }); noise(.5, 160, { to: 70, v: .35, type: 'lowpass' }); },
   luzchg: () => tone(300, .7, { to: 620, v: .07 }), feixe: () => { tone(420, .4, { to: 260, type: 'triangle', v: .14 }); noise(.35, 1200, { to: 700, v: .08 }); }, sombra: () => tone(110, .5, { to: 160, type: 'triangle', v: .12 }), orbe: () => tone(260, .3, { to: 180, v: .12 }),
   carta: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .7, { t: i * .11, v: .14 })), segredo: () => [659, 880, 1175].forEach((f, i) => tone(f, .5, { t: i * .09, v: .1 })), item: () => [392, 523, 659, 784].forEach((f, i) => tone(f, .9, { t: i * .16, v: .13, type: 'triangle' })),
   quack: () => { tone(330, .1, { to: 250, type: 'sawtooth', v: .06 }); tone(300, .12, { to: 220, type: 'sawtooth', v: .06, t: .12 }); }, ui: () => tone(440, .07, { v: .08 }), bip: () => tone(300 + Math.random() * 60, .035, { v: .025, type: 'triangle' }), splash: () => noise(.45, 1600, { to: 400, v: .25 }), cura: () => [392, 494, 587].forEach((f, i) => tone(f, .8, { t: i * .07, v: .1 })), nao: () => tone(180, .15, { to: 150, v: .12 }), porta: () => { noise(.6, 200, { to: 90, v: .3, type: 'lowpass' }); },
 };
-export const play = n => { if (on && ac.state === 'running') S[n]?.(); };
+// Sons gravados: arquivo, variação de altura (0 = melodia, sempre igual) quantos podem soar juntos (1 = sem limite), velocidade, volume (1 = como gravado) e duração em s (sem ela, toca inteiro).
+const G = {
+  swing: ['swing', .06, 2, 1, 1.3], swing3: ['swing', .03, 1, .78, 1.4], finca: ['finca', .04, 2, 1, .36, .14], finca3: ['finca', .03, 1, 1, .6], hit: ['hit', .07, 3], quack: ['quack', .07, 2], eco: ['eco', .08, 3], carta: ['carta', 0, 1], trava: ['trava', 0, 1],
+  jump: ['jump', .05, 1], land: ['land', .06, 2], dash: ['dash', .05, 1], roll: ['roll', .05, 1], arco: ['arco', .05, 2], troca: ['troca', .04, 1], hurt: ['hurt', .05, 1],
+  flow: ['flow', 0, 1], semflow: ['semflow', 0, 1], ritmo: ['ritmo', 0, 1], cerco: ['cerco', .02, 1], kill: ['kill', .07, 3], tremor: ['tremor', .05, 2], luzchg: ['luzchg', .04, 2], feixe: ['feixe', .05, 2],
+  sombra: ['sombra', .06, 2], orbe: ['orbe', .06, 3], item: ['item', 0, 1], segredo: ['segredo', 0, 1], cura: ['cura', 0, 1], splash: ['splash', .05, 2], porta: ['porta', .03, 1], nao: ['nao', 0, 1], ui: ['ui', .03, 2],
+};
+const buf = {}, vivos = {}, ult = {}; let seco;
+function carrega() { for (const a of new Set(Object.values(G).map(g => g[0]))) fetch(`som/${a}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { buf[a] = b; }).catch(() => { }); }
+export const play = n => {
+  if (!on || ac.state !== 'running') return; const g = G[n], b = g && buf[g[0]]; if (!b) { S[n]?.(); return; }
+  const T = ac.currentTime; if (T - (ult[n] ?? -1) < .04 || (g[2] > 1 && (vivos[n] || 0) >= g[2])) return; ult[n] = T; vivos[n] = (vivos[n] || 0) + 1;
+  const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = (g[3] || 1) * (1 + (Math.random() * 2 - 1) * g[1]); s.onended = () => { vivos[n]--; };
+  const v = ac.createGain(); v.gain.value = g[4] || 1; s.connect(v); v.connect(n === 'trava' ? seco : fx); s.start(); if (g[5]) { v.gain.setValueAtTime(g[4], T + g[5] * .4); v.gain.linearRampToValueAtTime(0, T + g[5]); s.stop(T + g[5] + .01); } // o travamento abafa tudo: o som dele passa por fora do filtro
+};
 // música: frases curtas em escala pentatônica, um clima por capítulo
 let next = 0, step = 0, mood = 'floresta', fight = 0; export const setMood = (m, f) => { mood = m; fight = f; };
 const M = {
