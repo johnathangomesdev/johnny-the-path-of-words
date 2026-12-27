@@ -3,7 +3,8 @@
 Toda versão nova: mude `VERSAO` em `js/ui.js`, acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.52** — o equipamento do chefe (elmo e arco) cai no centro da arena; João pega, ergue na mão como as cartas e equipa.
+- **0.6.53** — Equipamentos novos: o Rei Goblin deixa o elmo anti-eco (sem óculos; dano do eco pela metade), o Colosso deixa os óculos anti-brilho (nos olhos; dano da luz pela metade) e o mago deixa o arco absorvedor de luz (na mão, anula o raio). Meio coração na tela. João fala a palavra de cada carta que ganha e responde "Johnny" ao pato com a carta EU.
+- **0.6.52** ([`01ac242`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/01ac242)) — o equipamento do chefe (elmo e arco) cai no centro da arena; João pega, ergue na mão como as cartas e equipa.
 - **0.6.51** ([`329896b`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/329896b)) — primeiro encontro com o mago sem teleporte (ondas de eco, multidão de sombras, raio de luz negra); no segundo ele teleporta; Mestre sentado no trono, porta que fecha, golpes dos magos mais fortes e duas fases; ao cair ele derruba o castelo, João volta para salvar a família e todos fogem juntos.
 - **0.6.50** ([`579d7ce`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/579d7ce)) — o retrato do pato nos diálogos mostra o rosto; ao entrar em uma fase pelo mapa-múndi, a câmera começa no João e no pato.
 - **0.6.49** ([`da79046`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/da79046)) — tela de carregamento clara com a silhueta do João correndo, mapa-múndi com um ponto por fase e volta às fases vencidas para procurar segredos, sem os chefes.

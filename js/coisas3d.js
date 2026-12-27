@@ -3,7 +3,7 @@
 import * as T from './three.min.js';
 import { toon, casca, tex } from './world.js';
 import { mancha } from './pintura.js';
-import { pinta, bola, caixa, torno, tubo, elmo, arco, flecha, espada } from './joao3d.js';
+import { pinta, bola, caixa, torno, tubo, elmo, oculos, arco, flecha, espada } from './joao3d.js';
 const TAU = Math.PI * 2; let cena, olho = new T.Quaternion(), hora = 0; const vivos = new Set();
 let luzir = () => { }; export const usa = (sc, cam, br) => { cena = sc; olho = cam.quaternion; luzir = br || luzir; }; export const passo = t => { hora = t; for (const s of vivos) s.vive(); };
 const semAlfa = (m, luz) => { m.keep = 1; m.onBeforeCompile = s => { if (luz) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*${luz};\n#include <opaque_fragment>`); s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', 'gl_FragColor.a=0.;'); }; m.customProgramCacheKey = () => 'coisa' + (luz || 0); return m; };
@@ -31,6 +31,7 @@ export const MOD = {
   lenco: { L: () => [[placa([[-.42, .2], [0, .27], [.42, .2], [.22, -.05], [0, -.36], [-.22, -.05]], .08, .03), (x, y, z) => y < -.12 ? '#5a3a9a' : '#7a4fc0'], [bola(.075, 0, .2, .07, 1, 1, 1, 12), '#b890f0'], [caixa(.34, .03, .02, .0, .03, .075), '#f9d32c', 0]], vive: 'gira', dy: .4 },
   relogio: { L: () => [[new T.CylinderGeometry(.31, .31, .12, 28).rotateX(Math.PI / 2), '#e0a020'], [new T.CylinderGeometry(.245, .245, .15, 28).rotateX(Math.PI / 2), '#fff6e0', 0], [caixa(.035, .17, .02, 0, .06, .085), '#1d1020', 0], [caixa(.13, .035, .02, .05, 0, .085), '#1d1020', 0], [new T.TorusGeometry(.08, .03, 8, 16).translate(0, .4, 0), '#f9d32c'], [tubo(.05, .06, .07, 10).translate(0, .33, 0), '#c98a1a']], vive: 'gira', dy: .36 },
   elmo: { L: () => elmo().map(([g, c, k]) => [g.scale(.85, .85, .85), c, k]), vive: 'gira', dy: .3 },
+  oculos: { L: () => oculos(1), vive: 'gira', dy: .3 },
   arco: { L: () => [...arco().map(([g, c, k]) => [g.rotateZ(-.6), c, k]), [tubo(.012, .012, 1.1, 5).translate(-.02, 0, 0).rotateZ(-.6), '#eafcff', 0]], vive: 'gira', dy: .6 },
   flecha: { L: flecha, livre: 1, e: .032 }, espada: { L: () => espada(1), livre: 1, e: .05 }, espadaLimpa: { L: () => espada(0), livre: 1, e: .05 },
   torrao: { L: () => [[new T.DodecahedronGeometry(.085).scale(1.3, .8, 1), (x, y) => y > .02 ? '#7a5a3a' : '#5a4030']], e: .022 }, musgo: { L: () => [[new T.DodecahedronGeometry(.08).scale(1.4, .6, 1), '#6aae3c']], e: .022 },
@@ -64,8 +65,8 @@ export function carta(foto, nome, brilha) {
 }
 // equipamento que o chefe deixa cair: o próprio objeto, com o mesmo halo e os mesmos movimentos da carta
 export function premio(k, brilha) {
-  const Z = k === 'arco' ? 1.4 : 1.1, I = k === 'elmo' ? .5 : 0, g = new T.Group(), m = new T.Mesh(geoDe(k), matDe(k)), o = new T.Group(), hal = new T.Mesh(new T.PlaneGeometry(2.7, 2.7), new T.MeshBasicMaterial({ map: tex(mancha(.12)) })); m.geometry.computeBoundingBox(); m.position.copy(m.geometry.boundingBox.getCenter(new T.Vector3())).negate(); m.castShadow = true; hal.layers.disableAll(); o.add(m); g.add(o, hal); brilha(hal, .45, '#ffc040'); cena.add(g);
-  return { o: g, Z, move(x, y, z, s, giro, luz = 1) { hal.material.opacity = luz; g.position.set(x, y, z); g.scale.setScalar(s * Z); g.quaternion.copy(olho); hal.scale.setScalar(1 + .12 * Math.sin(hora * 3.2)); o.rotation.set(I, giro, 0); /* o elmo inclina para a frente: mostra os óculos, não o avesso */ }, rm() { g.removeFromParent(); hal.material.dispose(); } };
+  const Z = k === 'arco' ? 1.4 : k === 'oculos' ? 1.25 : 1.1, I = k === 'arco' ? 0 : k === 'elmo' ? .3 : .42, g = new T.Group(), m = new T.Mesh(geoDe(k), matDe(k)), o = new T.Group(), hal = new T.Mesh(new T.PlaneGeometry(2.7, 2.7), new T.MeshBasicMaterial({ map: tex(mancha(.12)) })); m.geometry.computeBoundingBox(); m.position.copy(m.geometry.boundingBox.getCenter(new T.Vector3())).negate(); m.castShadow = true; hal.layers.disableAll(); o.add(m); g.add(o, hal); brilha(hal, .45, '#ffc040'); cena.add(g);
+  return { o: g, Z, move(x, y, z, s, giro, luz = 1) { hal.material.opacity = luz; g.position.set(x, y, z); g.scale.setScalar(s * Z); g.quaternion.copy(olho); hal.scale.setScalar(1 + .12 * Math.sin(hora * 3.2)); o.rotation.set(I, giro, 0); /* elmo e óculos inclinam para a frente: mostram o topo, não o avesso */ }, rm() { g.removeFromParent(); hal.material.dispose(); } };
 }
 // ---------- borboleta: quatro asas que dobram no corpo e um halo macio
 const asa = s => { const c = (x, y) => { const r = Math.hypot(x, y); return r > .42 ? '#2f72d8' : y > .16 && r < .3 ? '#e4fbff' : '#6fc2ff'; }; return monta([[placa([[.02, .02], [.1, .3], [.32, .46], [.5, .4], [.46, .16], [.24, .0]].map(([x, y]) => [x * s, y]), .02, .012, 1), c], [placa([[.02, -.02], [.24, -.02], [.36, -.14], [.3, -.32], [.16, -.3]].map(([x, y]) => [x * s, y]), .02, .012, 1), '#4a9af0']], .03); };

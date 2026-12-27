@@ -20,12 +20,12 @@ const SIMB = {
   usar: () => [[bola(.3, .03, -.14, 0, 1, .85, .6, 20), PL], [bola(.092, -.12, .24, 0, 1, 2.7, 1, 16), PL], ...[.06, .21, .33].map((x, i) => [bola(.1, x, .04 - i * .05, .04, .95, 1.25, 1.1, 14), PL]), [bola(.09, -.28, -.08, .02, .95, 1.7, 1, 14).rotateZ(.25), PL], [tubo(.25, .25, .15, 22).scale(1, 1, .6).translate(.03, -.44, 0), '#d83a3a']],
   pausa: () => [[rr(-.36, -.4, .25, .8, .07), '#f4f8ff'], [rr(.11, -.4, .25, .8, .07), '#f4f8ff']],
 };
-const ITENS = { arco: 'arco', laco: 'laco', lenco: 'lenco', relogio: 'relogio', elmo: 'elmo', segredo: 'star', nota: 'nota', espada: 'espadaLimpa' };
-const cabJ = h => { const g = new T.Group(), m = J3.matRosto.clone(); m.map = J3.matRosto.map.clone(); m.map.offset.x = 0; m.onBeforeCompile = J3.matRosto.onBeforeCompile; m.customProgramCacheKey = J3.matRosto.customProgramCacheKey; g.add(peca(J3.rosto()), ...(h ? [peca(J3.elmo())] : [peca(J3.cabelo(), .04, J3.matCabelo), peca(J3.orelhas())]), peca(J3.face3(), 0, m)); return g; };
+const ITENS = { arco: 'arco', laco: 'laco', lenco: 'lenco', relogio: 'relogio', elmo: 'elmo', oculos: 'oculos', segredo: 'star', nota: 'nota', espada: 'espadaLimpa' };
+const cabJ = h => { const g = new T.Group(), m = J3.matRosto.clone(); m.map = J3.matRosto.map.clone(); m.map.offset.x = 0; m.onBeforeCompile = J3.matRosto.onBeforeCompile; m.customProgramCacheKey = J3.matRosto.customProgramCacheKey; g.add(peca(J3.rosto()), ...(h > 1 ? [J3.comLente(peca(J3.oculos()))] : []), ...(h ? [peca(J3.elmo())] : [peca(J3.cabelo(), .04, J3.matCabelo), peca(J3.orelhas())]), peca(J3.face3(), 0, m)); return g; };
 const solta = o => { const g = new T.Group(); g.add(o); return g; };
 // cada foto devolve: objeto, meio (x, y), tamanho do quadro e giro
 const FOTO = {
-  joao: () => [cabJ(0), 0, .04, 1.08, .42], joaoelmo: () => [cabJ(1), 0, .06, 1.16, .42],
+  joao: () => [cabJ(0), 0, .04, 1.08, .42], joaoelmo: () => [cabJ(1), 0, .06, 1.16, .42], joaooculos: () => [cabJ(2), 0, .06, 1.16, .42],
   estou: () => { const g = new T.Group(), t = peca(J3.tronco()), c = cabJ(0), a = peca(J3.perna(1)), b = peca(J3.perna(-1)), q = peca(J3.quadril()), m = [J3.mao(1), J3.mao(-1)]; t.position.y = .48; c.position.set(0, 1.18, .02); a.position.set(.13, 0, 0); b.position.set(-.13, 0, 0); q.position.y = .48; m.forEach((h, i) => { h.position.set((i ? -1 : 1) * .42, i ? .55 : 1.08, .06); }); const L = [.13, -.13].map(x => { const o = peca(J3.osso(.11, .1)); o.position.set(x, .32, 0); o.scale.y = .32; return o; }); g.add(t, c, a, b, q, ...m, ...L); return [g, 0, .8, 1.78, .3]; },
   pato: () => { J3.pato3off(); J3.pato3(.016, { x: 0, y: 0, z: 0, a: Math.PI / 2, v: 0, an: 'parado' }); J3.reinicia(); return [solta(J3.PATO), .02, .72, 1.12, .4]; },
   rei: () => mon('king', 1.95, 1.75), colosso: () => mon('colosso', 1.75, 2.1), mestre: () => mon('mestre', 2.45, 1.75), mago: () => mon('mago', 1.95, 1.65),
@@ -36,7 +36,7 @@ const mon = (k, y, t) => { const S = M3.cria(k); for (let i = 0; i < 20; i++) M3
 const fam = (q, y, t) => { const p = F3.pessoa(q); for (let i = 0; i < 6; i++) p.anima(.01, { x: 0, y: 0, z: 0, ang: Math.PI / 2, an: 'parado' }); p.mr.map.offset.x = 0; return [solta(p.o), 0, y, t, .3, () => p.tira()]; };
 FOTO.eu = FOTO.joao;
 const NADA = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', url = {}; export const icon = n => url[n] || NADA;
-export const NOMES = [...new Set(['eu', 'joaoelmo', 'rolar', 'pular', 'pausa', 'arco', 'espada', ...Object.keys(SIMB), ...Object.keys(FOTO), ...Object.keys(ITENS)])];
+export const NOMES = [...new Set(['eu', 'joaoelmo', 'joaooculos', 'rolar', 'pular', 'pausa', 'arco', 'espada', ...Object.keys(SIMB), ...Object.keys(FOTO), ...Object.keys(ITENS)])];
 const troca = n => { for (const i of document.querySelectorAll(`img[data-ic="${n}"]`)) i.src = url[n]; };
 export function fotografa(R) {
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(16, 1, 1, 40), sol = new T.DirectionalLight('#ffffff', 2.9), rt = new T.WebGLRenderTarget(SS, SS, { type: T.HalfFloatType }), buf = new Uint16Array(SS * SS * 4), G = new Uint8ClampedArray(4097); sol.position.set(-3, 6, 6); sc.add(sol, new T.HemisphereLight('#e4ecff', '#8a7a90', 1.7)); for (let i = 0; i <= 4096; i++) G[i] = 255 * (i / 4096) ** (1 / 2.2);
