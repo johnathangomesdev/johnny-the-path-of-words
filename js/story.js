@@ -9,7 +9,7 @@ const reward = (what, x, z, name, f) => cut(async () => { await wait(Math.min(4.
 export const MAPS = {
   // ------------------------------------------------------------ 1
   floresta: {
-    W: 150, H: 40, theme: 'floresta', nome: 'Floresta do Eco', sub: 'Capítulo 1', trees: 'gggddo', seed: 71, start: [7, 24.5], flag: '#d33333',
+    W: 150, H: 40, theme: 'floresta', nome: 'Floresta do Eco', sub: 'Capítulo 1', trees: 'gggddop', seed: 71, start: [7, 24.5], flag: '#d33333',
     paint(w) {
       w.ell(8, 24, 7, 5.5, { t: 'g' }); w.trail([[8, 25], [14, 23.5], [21, 20], [28, 20]]); w.ell(28, 20, 5, 4, { t: 'g' }); w.trail([[28, 20], [36, 23], [45, 21]]); w.ell(46, 21, 8, 6, { t: 'g' }); w.ell(46, 21, 4.5, 3, { t: 'd' });
       w.line([[36, 23], [36, 30]], 1.4, { t: 'g' }); w.ell(36, 31, 2.6, 2.2, { t: 'g' }); w.trail([[46, 21], [56, 24.5], [66, 24], [76, 24]]); w.rect(57, 10, 59, 38, { h: -1, t: 'w' }); w.rect(56, 22, 57, 27, { t: 'd' }); w.rect(59, 22, 60, 27, { t: 'd' });
