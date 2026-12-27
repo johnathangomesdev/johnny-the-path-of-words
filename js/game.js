@@ -59,7 +59,7 @@ export const shake = v => { G.shake = Math.max(G.shake, G.soft ? v * .25 : v); }
 // ---------- João ----------
 const FR = [A.joaoFrames(0), A.joaoFrames(1)], DF = A.duckFrames(), DB = A.duckBow(), FF = A.flyFrames();
 export const P = G.P = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, f: 0, hp: 100, max: 100, calm: 100, st: 'idle', t: 0, inv: 0, wt: 0, cdD: 0, cdR: 0, air: 0, n: 0, over: 0, cds: {}, see: 0, safe: [0, 0, 0], ghost: 0 };
-P.spr = new Spr(FR[0].S[0], { bias: .7 }); P.sw = new Spr(A.sword(0), { bias: .8 }); P.sh = flat(blob); P.sh.material.opacity = .35; P.sw.o.visible = false;
+P.legs = new Spr(FR[0].S.legs[0], { bias: .7 }); P.torso = new Spr(FR[0].S.torso, { bias: .715 }); P.cover = new Spr(FR[0].S.cover, { bias: .745, shadow: 0 }); P.head = new Spr(FR[0].S.head, { bias: .76 }); P.hand = new Spr(A.joaoHand(), { bias: .775, shadow: 0 }); P.body = [P.legs, P.torso, P.cover, P.head, P.hand]; P.sw = new Spr(A.sword(0), { bias: .8 }); P.sh = flat(blob); P.sh.material.opacity = .35; P.sw.o.visible = false;
 const duck = G.duck = { x: 0, y: 0, z: 0, on: 0, wt: 0, flip: 0, spr: new Spr(DF[0], { bias: .6 }), atk: null, hold: 0 }, fly = G.fly = { x: 0, y: 2, z: 0, on: 0, at: null, spr: new Spr(FF[0], { lit: 0, bias: .8, shadow: 0, s: 1.15 }) };
 const OCT = ['E', 'SE', 'S', 'SE', 'E', 'NE', 'N', 'NE'], FL = [0, 0, 0, 1, 1, 1, 0, 0]; const oct = a => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
 // ---------- entrada ----------
@@ -131,13 +131,21 @@ function stepP(dt) {
   if (P.calm <= 0 && !P.over) { P.over = 1; snd.muffle(1); ui.tip('Barulho demais! Afaste-se, suba num lugar alto ou use a carta CALMA.', 4); } if (P.over && P.calm > 35) { P.over = 0; snd.muffle(0); }
 }
 function land(pl) { P.air = 0; P.vy = 0; snd.play('land'); fx('puff', P.x, P.y + .1, P.z, { life: .3, s: .6 }); if (pl) { P.st = 'idle'; P.la = G.t; shock(P.x, P.y, P.z, 2.8, 20); } }
+const PX = K / 16, REST = -Math.PI * .79; // 1 px da arte na vertical; ângulo da lâmina deitada no ombro
 function drawP(dt) {
-  const o = oct(P.f), set = FR[G.save?.helm ? 1 : 0]; let f = set[OCT[o]][P.air > .1 ? 1 : P.mv || P.st === 'climb' ? Math.floor(P.wt) % 4 : 0], fl = FL[o], sy = 1, sx = 1; if (P.st === 'roll') { f = set.roll[Math.floor(P.t * 20) % 4]; } if (P.st === 'climb') { f = set.N[Math.floor(P.wt) % 4]; fl = 0; } if (P.air > .1) { sy = clamp(1 + P.vy * .02, .85, 1.15); sx = 2 - sy; } const bob = P.mv && (Math.floor(P.wt) & 1) ? .05 : 0;
-  P.spr.set(f, fl).at(P.x, P.y + bob, P.z, sx, sy); P.spr.o.visible = !(P.inv > 0 && P.st !== 'dash' && Math.floor(G.t * 14) & 1 && !G.dead); P.spr.m.emissiveIntensity = P.flash > 0 ? 1.4 : .34; if (P.st === 'dash') P.spr.m.emissiveIntensity = .9;
+  const o = oct(P.f), set = FR[G.save?.helm ? 1 : 0], climb = P.st === 'climb', roll = P.st === 'roll'; let dir = OCT[o], fl = FL[o], sy = 1, sx = 1; if (climb) { dir = 'N'; fl = 0; } if (P.air > .1) { sy = clamp(1 + P.vy * .02, .85, 1.15); sx = 2 - sy; }
+  const F = set[dir], st = Math.floor(P.wt) % 4, step = P.air > .1 ? 1 : P.mv || climb ? st : 0, S = G.save?.sword && !roll && !climb && !G.hideSword, carry = S && !['atk', 'plunge', 'dash'].includes(P.st), back = dir === 'N' || dir === 'NE';
+  // peso: o tronco afunda 1 px no passo e na respiração; cabeça junto, espada um tempo depois
+  const dip = P.mv ? (st & 1 ? 0 : PX) : P.st === 'idle' && P.air < .1 && Math.sin(G.t * 2.4) > .35 ? PX : 0, lag = P.mv ? (Math.floor(P.wt - .45) & 1 ? 0 : PX) : dip, bob = P.mv && st & 1 ? .05 : 0, y = P.y + bob;
+  if (roll) P.legs.set(set.roll[Math.floor(P.t * 20) % 4]).at(P.x, y, P.z); else { P.legs.set(F.legs[step], fl).at(P.x, y, P.z, sx, sy); P.torso.set(carry ? F.torsoC : F.torso, fl).at(P.x, y - dip, P.z, sx, sy); P.head.set(F.head, fl).at(P.x, y - dip, P.z, sx, sy); P.cover.set(F.cover, fl).at(P.x, y - dip, P.z, sx, sy); P.hand.set(P.hand.f, fl).at(P.x, y - lag, P.z); }
+  const vis = !(P.inv > 0 && P.st !== 'dash' && Math.floor(G.t * 14) & 1 && !G.dead), glow = P.flash > 0 ? 1.4 : P.st === 'dash' ? .9 : .34; for (const s of P.body) { s.m.emissiveIntensity = glow; s.o.visible = vis && (s === P.legs || (!roll && (s === P.cover ? carry && back : s === P.hand ? carry && !back : true))); }
   P.sh.position.set(P.x, Math.max(G.w.H(P.x, P.z), -.4) + .03, P.z); P.sh.scale.set(.95, 1, .6);
-  const S = G.save?.sword && !['roll', 'climb'].includes(P.st) && !G.hideSword; P.sw.o.visible = !!S; if (S) {
-    let a, beh = 0, hx = 0, hy = .42; const cx = Math.cos(P.f), sz = Math.sin(P.f), right = !FL[o] || o === 2; if (P.st === 'atk') { const k = Math.min(1, P.t / (P.dur * .62)), e = 1 - (1 - k) ** 3; let q; if (P.n === 2) q = P.f - 1 - (1 - e) * TAU; else q = P.f + (P.n === 1 ? 1 : -1) * (1.7 - 3.2 * e); a = Math.atan2(Math.sin(q) * .77, Math.cos(q)); beh = Math.sin(q) < -.25; hx = Math.cos(q) * .42; hy = .45; } else if (P.st === 'plunge') { a = Math.PI / 2; hy = .75; } else if (P.st === 'dash') { a = Math.atan2(-sz * .77, -cx) + .2; beh = sz > 0; hx = -cx * .3; } else { const d = P.mv ? Math.sin(P.wt * 1.57) * .06 : Math.sin(G.t * 2) * .03; a = right ? -2.35 + d : -.8 - d; hx = right ? -.28 : .28; beh = sz > -.5; hy = .5; if (P.air > .1) hy += .1; }
-    P.sw.bias = beh ? .5 : 1.1; P.sw.set(A.sword(a, G.dirty)).at(P.x + hx, P.y + hy + bob, P.z); }
+  P.sw.o.visible = !!S; if (!S) P.head.bias = .76; else {
+    let a, bias = .73, hx = 0, hy = .42; const cx = Math.cos(P.f), sz = Math.sin(P.f);
+    if (carry) { const m = (fl ? -1 : 1) * (dir === 'N' ? -1 : 1); a = m > 0 ? REST : Math.PI - REST; hx = m * 4 / 16; hy = 7.4 * PX - lag; }
+    else if (P.st === 'atk') { const k = Math.min(1, P.t / (P.dur * .62)), e = 1 - (1 - k) ** 3; let q; if (P.n === 2) q = P.f - 1 - (1 - e) * TAU; else q = P.f + (P.n === 1 ? 1 : -1) * (1.7 - 3.2 * e); a = Math.atan2(Math.sin(q) * .77, Math.cos(q)); bias = Math.sin(q) < -.25 ? .5 : 1.1; hx = Math.cos(q) * .42; hy = .45 - Math.max(0, Math.sin(q)) * .22; }
+    else if (P.st === 'plunge') { a = Math.PI / 2; hy = .75; } else { a = Math.atan2(-sz * .77, -cx) + .2; hx = -cx * .3; }
+    P.head.bias = bias > 1 ? 1.13 : .76; P.sw.bias = bias; P.head.at(P.x, y - dip, P.z, sx, sy); P.sw.set(A.sword(a, G.dirty, carry ? (back ? 1 : fl ? 3 : 2) : 0)).at(P.x + hx, y + hy, P.z); }
 }
 // ---------- inimigos ----------
 const EF = A.enemies(); const W8 = function* (t) { while (t > 0) t -= yield; }; const dP = e => Math.hypot(P.x - e.x, P.z - e.z), aP = e => Math.atan2(P.z - e.z, P.x - e.x);
