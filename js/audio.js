@@ -1,8 +1,8 @@
-// Efeitos gravados em som/*.mp3 (tabela G); música, passo, puxar o arco e bip são sintetizados, e o sintetizado também cobre um arquivo que falhar. Nada agudo nem repentino: o jogo fala de sensibilidade sonora e não pode machucar quem joga.
+// Efeitos gravados em som/*.mp3 (tabela G) e trilha em som/mus_*.mp3 (tabela TRI); passo, puxar o arco e bip são sintetizados, e o sintetizado também cobre um arquivo que falhar. Nada agudo nem repentino: o jogo fala de sensibilidade sonora e não pode machucar quem joga.
 let ac, master, music, fx, lp, on = false; export const vol = { geral: .7, musica: .6, efeitos: .7 };
 export function start() {
   if (on) { ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  try { ac = new C(); } catch { return; } on = true; master = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; const k = ac.createDynamicsCompressor(); music = ac.createGain(); fx = ac.createGain(); music.connect(lp); fx.connect(lp); lp.connect(k); k.connect(master); master.connect(ac.destination); apply(); next = ac.currentTime + .1; setInterval(tick, 60); seco = ac.createGain(); seco.connect(k); carrega(); apply();
+  try { ac = new C(); } catch { return; } on = true; master = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; const k = ac.createDynamicsCompressor(); music = ac.createGain(); fx = ac.createGain(); fundo = ac.createGain(); fundo.connect(music); music.connect(lp); fx.connect(lp); lp.connect(k); k.connect(master); master.connect(ac.destination); apply(); next = ac.currentTime + .1; setInterval(tick, 60); seco = ac.createGain(); seco.connect(k); carrega(); apply(); escolhe();
 }
 export function apply() { if (!on) return; master.gain.value = vol.geral; music.gain.value = vol.musica * .55; fx.gain.value = vol.efeitos * .7; if (seco) seco.gain.value = fx.gain.value; }
 export const muffle = x => { if (on) lp.frequency.setTargetAtTime(x ? 170 : 9000, ac.currentTime, x ? .08 : .5); };
@@ -28,7 +28,7 @@ const G = {
   swing: ['swing', .06, 2, 1, 1.3], swing3: ['swing', .03, 1, .78, 1.4], finca: ['finca', .04, 2, 1, .36, .14], finca3: ['finca', .03, 1, 1, .6], hit: ['hit', .07, 3], quack: ['quack', .07, 2], eco: ['eco', .08, 3], carta: ['carta', 0, 1], trava: ['trava', 0, 1],
   jump: ['jump', .05, 1], land: ['land', .06, 2], dash: ['dash', .05, 1], roll: ['roll', .05, 1], arco: ['arco', .05, 2], troca: ['troca', .04, 1], hurt: ['hurt', .05, 1],
   flow: ['flow', 0, 1], semflow: ['semflow', 0, 1], ritmo: ['ritmo', 0, 1], cerco: ['cerco', .02, 1], kill: ['kill', .07, 3], tremor: ['tremor', .05, 2], luzchg: ['luzchg', .04, 2], feixe: ['feixe', .05, 2],
-  sombra: ['sombra', .06, 2], orbe: ['orbe', .06, 3], item: ['item', 0, 1], segredo: ['segredo', 0, 1], cura: ['cura', 0, 1], splash: ['splash', .05, 2], porta: ['porta', .03, 1], nao: ['nao', 0, 1], ui: ['ui', .03, 2],
+  sombra: ['sombra', .06, 2], orbe: ['orbe', .06, 3], item: ['item', 0, 1], vitoria: ['vitoria', 0, 1], derrota: ['derrota', 0, 1], segredo: ['segredo', 0, 1], cura: ['cura', 0, 1], splash: ['splash', .05, 2], porta: ['porta', .03, 1], nao: ['nao', 0, 1], ui: ['ui', .03, 2],
 };
 Object.assign(G, { quebraV: ['quebra_vaso', .07, 2], quebraM: ['quebra_caixa', .07, 2] }); // vaso, caixa e barril
 // Voz de dor de cada criatura (som/dor_*.mp3); o 7º valor é o intervalo mínimo, para golpes seguidos não virarem gritaria.
@@ -43,12 +43,34 @@ export const play = n => {
   const v = ac.createGain(); v.gain.value = g[4] || 1; s.connect(v); v.connect(n === 'trava' ? seco : fx); s.start(); if (g[5]) { v.gain.setValueAtTime(g[4], T + g[5] * .4); v.gain.linearRampToValueAtTime(0, T + g[5]); s.stop(T + g[5] + .01); } // o travamento abafa tudo: o som dele passa por fora do filtro
 };
 // música: frases curtas em escala pentatônica, um clima por capítulo
-let next = 0, step = 0, mood = 'floresta', fight = 0; export const setMood = (m, f) => { mood = m; fight = f; };
+let next = 0, step = 0, mood = 'floresta', fight = 0; export const setMood = (m, f) => { mood = m; fight = f; escolhe(); };
+// ---------- trilha gravada (som/mus_*.mp3): toca do começo e depois repete o trecho [início, fim] em s; o fim já vem fundido com o que antecede o início, então a volta não tem corte.
+const TRI = {menu: [31.83456, 69.7241], floresta: [1.53252, 48.48522], rio: [1.99692, 43.98603], castelo: [7.8019, 59.26395], king: [10.63474, 54.26839], colosso: [6.26939, 46.30152], mago: [12.91029, 54.69998], mestre: [19.11002, 59.11002]};
+let fundo, chef = null, tema = '', atual = null, livre = 0; const mb = {}, falhou = {};
+const busca = n => mb[n] ??= fetch(`som/mus_${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(() => { falhou[n] = 1; delete mb[n]; return null; });
+export const chefe = k => { k = TRI[k] ? k : null; if (k !== chef) { chef = k; escolhe(); } };
+export const aquece = l => { if (on) l.forEach(n => TRI[n] && busca(n)); }; // deixa pronta a música que vem a seguir
+function escolhe() {
+  if (!on) return; const n = chef || (TRI[mood] ? mood : 'menu'); if (n === tema) return; tema = n; solta(chef ? .5 : 1.4); if (falhou[n]) return;
+  busca(n).then(b => {
+    if (!b || tema !== n || atual) return; const s = ac.createBufferSource(), g = ac.createGain(), T = ac.currentTime; s.buffer = b; s.loop = true; [s.loopStart, s.loopEnd] = TRI[n]; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(1, T + (chef ? .25 : 1.6)); s.connect(g); g.connect(fundo); s.start(T, n === 'menu' ? .7 : 0); atual = { s, g };
+    for (const k in mb) if (k !== n && k !== 'menu' && k !== mood && !guarda.includes(k)) delete mb[k]; // música parada não fica ocupando memória
+  });
+}
+let guarda = []; export const mapa = l => { guarda = l; aquece(l); };
+function solta(d) { if (!atual) return; const { s, g } = atual, T = ac.currentTime; atual = null; g.gain.cancelScheduledValues(T); g.gain.setTargetAtTime(0, T, d / 4); s.stop(T + d * 1.6); }
+// toques de vitória, derrota e item: a música abaixa enquanto tocam e volta aos poucos
+const TOQ = { vitoria: 0, derrota: 0, item: .3 };
+export function toque(n, t = 0) {
+  if (!on || ac.state !== 'running') return; const b = buf[n], d = b ? b.duration : 1, T = ac.currentTime + t; livre = Math.max(livre, T + d); if (t) setTimeout(() => play(n), t * 1000); else play(n);
+  const g = fundo.gain; g.cancelScheduledValues(ac.currentTime); g.setTargetAtTime(TOQ[n], ac.currentTime, .12); g.setTargetAtTime(1, livre - .5, .6);
+}
+export const falta = () => on && ac.state === 'running' ? Math.max(0, livre - ac.currentTime) : 0;
 const M = {
   menu: [.34, [0, 5, 3, 7], [0, 2, 4, 7, 9], 57], floresta: [.27, [0, 5, 0, 7], [0, 2, 4, 7, 9], 60], rio: [.25, [0, 9, 5, 7], [0, 2, 4, 7, 11], 62], castelo: [.3, [0, 8, 5, 7], [0, 2, 3, 7, 8], 53], miradouro: [.36, [0, 7, 9, 5], [0, 2, 4, 7, 9], 60],
 }; const hz = m => 440 * 2 ** ((m - 69) / 12); let rs = 3; const R = () => (rs = (rs * 48271) % 2147483647) / 2147483647;
 function tick() {
-  if (ac.state !== 'running') return; if (next < ac.currentTime - 1) next = ac.currentTime + .05; const [d, ch, sc, base] = M[mood] || M.menu;
+  if (ac.state !== 'running') return; if (!falhou[tema]) return; /* a música sintetizada só cobre um arquivo que falhar */ if (next < ac.currentTime - 1) next = ac.currentTime + .05; const [d, ch, sc, base] = M[mood] || M.menu;
   while (next < ac.currentTime + .25) {
     const t = next - ac.currentTime, bar = Math.floor(step / 8), r = base + ch[bar % 4], i = step % 8; if (step % 32 === 0) rs = 3 + (Math.floor(step / 64) % 4) * 97;
     const n = (m, L, v, type = 'triangle') => tone(hz(m), L, { t, v, type, a: .03, out: music });

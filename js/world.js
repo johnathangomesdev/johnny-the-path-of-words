@@ -32,7 +32,7 @@ const fringeT = tex(franja(), 1);
 export const uEn = { value: Array.from({ length: 6 }, () => new T.Vector3(0, -99, 0)) }; // inimigos perto do João: a folhagem também abre em cima deles
 export const uPl = { value: new T.Vector3(0, 0, 0) }; // o que tampa o João fica pontilhado
 const see = m => { m.onBeforeCompile = s => { s.uniforms.uPl = uPl; s.uniforms.uEn = uEn; s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform vec3 uPl,uEn[6];
-float abre(vec3 w,float r){vec3 q=(viewMatrix*vec4(w,1.)).xyz;if(-vViewPosition.z<q.z+.7)return 0.;vec2 d=(-vViewPosition.xy)/vViewPosition.z*-q.z*-1.-q.xy;return 1.-smoothstep(r*.72,r,length(d*vec2(.8,1.)));}
+float abre(vec3 w,float r){vec3 q=(viewMatrix*vec4(w,1.)).xyz;if(-vViewPosition.z<q.z+.7)return 0.;vec2 d=(-vViewPosition.xy)/vViewPosition.z*-q.z-q.xy;return 1.-smoothstep(r*.72,r,length(d*vec2(.8,1.)));}
 void main() {
  float ab=abre(uPl,2.5);for(int i=0;i<6;i++)ab=max(ab,abre(uEn[i],1.7));
  if(ab>0.){vec2 g=mod(floor(gl_FragCoord.xy),4.);float a=mod(g.x,2.),b=mod(g.y,2.),c=floor(g.x/2.),e=floor(g.y/2.);float by=(mod(a+b,2.)*8.+b*4.+mod(c+e,2.)*2.+e+.5)/16.;if(ab>by)discard;}`).replace('#include <dithering_fragment>', 'if(ab>0.)gl_FragColor.a=0.;'); }; return m; };
@@ -50,7 +50,7 @@ const barkM = see(std(daPintura(barkT, 1, 1, .8)));
 
 export const oM = toon({ vertexColors: true, map: tex((() => { const c = cv(4, 4); c.g.fillStyle = '#f4efeb'; c.g.fillRect(0, 0, 4, 4); return c; })(), 1), side: T.DoubleSide }); oM.keep = 1;
 // contorno: a mesma forma um pouco maior, pintada de preto e vista por dentro
-const PRETO = { color: '#000', emissive: '#0d0710', side: T.BackSide }, semA = (m, id) => { const f0 = m.onBeforeCompile, k0 = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { f0?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('if(ab>by)discard;', 'discard;').replace('if(ab>0.)gl_FragColor.a=0.;', 'gl_FragColor.a=0.;').replace('#include <dithering_fragment>', 'gl_FragColor.a=0.;'); }; m.customProgramCacheKey = () => 'casca' + id; m.keep = 1; return m; };
+const PRETO = { color: '#000', emissive: '#0d0710', side: T.BackSide }, semA = (m, id) => { const f0 = m.onBeforeCompile, k0 = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { f0?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('if(ab>by)discard;', 'discard;').replace('q.z+.7)', 'q.z-1.5)') /* a casca preta some junto com a folhagem aberta */.replace('if(ab>0.)gl_FragColor.a=0.;', 'gl_FragColor.a=0.;').replace('#include <dithering_fragment>', 'gl_FragColor.a=0.;'); }; m.customProgramCacheKey = () => 'casca' + id; m.keep = 1; return m; };
 /* a copa abre inteira: quem decide é o pé da árvore, senão sobram aros e o fundo preto dela */
 const porPe = m => { const f0 = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f0.call(m, s, r); s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vBz;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvBz=(viewMatrix*vec4(raiz.x,transformed.y,raiz.y,1.)).z;'); s.fragmentShader = s.fragmentShader.replace('uniform vec3 uPl', 'varying float vBz;uniform vec3 uPl').replace('-vViewPosition.z<q.z+.7', 'max(-vViewPosition.z,vBz+.5)<q.z+.7'); }; return m; };
 export const cascaM = semA(toon(PRETO), 0); const cascaT = semA(see(toon(PRETO)), 1), cascaF = semA(porPe(vento(see(toon(PRETO)))), 2), cascaG = semA(vento(toon({ ...PRETO, side: T.DoubleSide }), 1), 3);
