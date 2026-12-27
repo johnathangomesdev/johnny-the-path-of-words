@@ -270,7 +270,7 @@ function stepSetas(dt) { for (const s of [...G.setas]) { s.t += dt; let fim = s.
 function pinta(e, a) { if (e.def.luz) { e.tinta = e.def.boss ? 7 : 10; e.p.m.color.set('#7a6aa8'); if (!e.def.boss) { e.hot = 0; e.stun = Math.max(e.stun, .8); } if (!G.save.tP && !G.auto) { G.save.tP = 1; ui.tip(TX.avisos.pintado, 6); } } flechou = 1; hitE(e, e.def.boss ? .5 : 1, a, 0, .07); flechou = 0; /* chefe: duas flechas valem um golpe */ }
 // ---------- cartas ----------
 export function cast(i) {
-  const c = HOT[i]; if (!has(c)) return snd.play('nao'); if (P.cds[c] > 0 || G.cut) return; P.cds[c] = CARDS[c].cd; ui.castCard(c); snd.play(c === 'calma' ? 'cura' : 'carta');
+  const c = HOT[i]; if (!has(c)) return snd.play('nao'); if (P.cds[c] > 0 || G.cut) return; P.cds[c] = CARDS[c].cd; ui.castCard(c); snd.play(c === 'calma' ? 'cura' : 'carta'); snd.play('voz_' + c); /* João diz a palavra */
   if (c === 'olhar') { P.see = 6; brilha(decal(disc, P.x, P.y + .06, P.z, 4, 0, .7, { col: '#6ff0ea', gr: 6, op: .6 }), .5); for (const s of G.secrets) if (Math.hypot(s.x - P.x, s.z - P.z) < 18) s.seen = 1; }
   if (c === 'luz') { brilha(decal(disc, P.x, P.y + .5, P.z, 6, 0, .6, { col: '#fff0a0', gr: 2, op: .9 }), .5); G.flash = G.soft ? .08 : .22; for (const e of [...G.en]) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (d < 6.5) { const a = Math.atan2(e.z - P.z, e.x - P.x); hitE(e, e.def.dark ? 1 : 0, a, 1) /* a luz só fere as sombras; os outros ficam tontos */; e.stun = e.def.boss ? .6 : 2; } } }
   if (c === 'calma') { P.eu = P.cheio = 0; clearShots(); brilha(decal(disc, P.x, P.y + .06, P.z, 5, 0, .9, { col: '#7fd0ff', gr: 3, op: .7 }), .5); for (let k = 0; k < 8; k++) fx('heart', P.x + rand(-1, 1), P.y + rand(.3, 1.5), P.z, { vy: 1.4, life: .9 }); }
@@ -488,7 +488,7 @@ export function startEnc(c) { if (c.on || c.done) return; c.on = 1; c.i = 0; c.g
 const wavesOf = c => { for (const [k, x, z, o] of c.waves[c.i]) spawn(k, x, z, o); };
 // ---------- carta que cai do último monstro: pula dele, quica e fica brilhando no chão até o João pegar. As saídas só abrem depois
 const fecha = c => { fly.at = null; c.gates?.forEach(g => g.open()); c.after?.(); };
-const novaCarta = c => C3.carta(() => icon(c), CARDS[c].n, brilha);
+const novaCarta = c => C3.carta(() => icon(c), CARDS[c].n, brilha, HOT.includes(c));
 function pouso([ex, , ez]) { // um lugar perto de onde o monstro caiu e que o João alcança andando em linha reta
   const w = G.w, a = Math.atan2(ez - P.z, ex - P.x), D = clamp(Math.hypot(ex - P.x, ez - P.z), 2, 9); let m = [0, P.x, P.z];
   for (const v of [0, .45, -.45, .9, -.9, 1.5, -1.5, 2.2, -2.2, Math.PI]) { let y = w.H(P.x, P.z), r = 0; for (let q = .25; q <= D; q += .25) { const x = P.x + Math.cos(a + v) * q, z = P.z + Math.sin(a + v) * q, h = w.H(x, z); if (!w.free(x, z, y, .4, .35) || w.Ty(x, z) === 'w' || h < y - .5) break; y = h; r = q; } if (r > m[0]) m = [r, P.x + Math.cos(a + v) * r, P.z + Math.sin(a + v) * r]; if (r >= 1.8) break; }
@@ -504,7 +504,7 @@ function stepCarta(dt) {
 // ergue a carta (ou várias, uma de cada vez): a mão sobe, a carta aparece em cima dela com o nome e o que ela faz
 export async function ergue(list) {
   const f0 = G.focus, z0 = G.zoom, v0 = fly.at; fly.at = [P.x + 2.1, P.y + 2.4, P.z - .2]; P.go = null; P.mv = 0; P.st = 'idle'; P.f = Math.PI / 2; G.focus = [P.x, P.y + 1, P.z]; G.zoom = 19; const cena = P.cena = { k: 'carta', t: 0, fim: 0 };
-  for (const [i, c] of list.entries()) { const chao = G.carta; if (chao) { cena.de = chao.p.o.position.clone(); cena.p = chao.p; G.carta = null; } else if (i) { cena.p.rm(); cena.p = novaCarta(c); cena.ct = 0; } else cena.p = novaCarta(c); if (!i) await wait(.24); snd.play('carta'); ui.gain([c]); ui.banner(CARDS[c].n, CARDS[c].d + (HOT.includes(c) ? `<br><small>${com(TX.cartas_tela.tecla, { n: HOT.indexOf(c) + 1 })}</small>` : ''), 'carta'); await wait(.2); for (let n = 0; n < 5; n++) fx('star', P.x + rand(-.9, .5), P.y + rand(2, 3.1), P.z + .1, { vy: .6, life: .7, s: .5 }); await wait(.2); snd.play('voz_' + c); /* João diz a palavra */ await wait(list.length > 1 ? 1.15 : 2.1); }
+  for (const [i, c] of list.entries()) { const chao = G.carta; if (chao) { cena.de = chao.p.o.position.clone(); cena.p = chao.p; G.carta = null; } else if (i) { cena.p.rm(); cena.p = novaCarta(c); cena.ct = 0; } else cena.p = novaCarta(c); if (!i) await wait(.24); snd.play('carta'); ui.gain([c]); ui.banner(CARDS[c].n, CARDS[c].d + `<br><small>${HOT.includes(c) ? com(TX.livro.tecla, { n: HOT.indexOf(c) + 1 }) : TX.livro.guardada}</small>`, 'carta'); await wait(.2); for (let n = 0; n < 5; n++) fx('star', P.x + rand(-.9, .5), P.y + rand(2, 3.1), P.z + .1, { vy: .6, life: .7, s: .5 }); await wait(.2); snd.play('voz_' + c); /* João diz a palavra */ await wait(list.length > 1 ? 1.15 : 2.1); }
   cena.baixa = 1; await wait(.3); cena.p.rm(); P.cena = null; G.focus = f0; G.zoom = z0; fly.at = v0;
 }
 // usa a carta para responder: ela sobe na mão enquanto ele tenta falar

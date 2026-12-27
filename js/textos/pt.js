@@ -21,6 +21,7 @@ export default {
     capitulos: 'Capítulos',
     como: 'Como jogar',
     opcoes: 'Opções',
+    creditos: 'Créditos',
     pausa: 'Pausa',
     config: 'Configurações',
     sons: 'Sons',
@@ -74,7 +75,8 @@ export default {
       ['Shift', 'Rolar: esquiva curta, passa por frestas. A tecla C também rola'],
       ['F', 'Trocar entre a espada e o arco, depois do capítulo 3. Com o arco na mão, o raio de luz é absorvido e não machuca. A flecha pinta de escuro quem brilha'],
       ['E', 'Subir escada, pegar, falar'],
-      ['1 a 4', 'Usar as cartas'],
+      ['1 a 4', 'Usar as cartas de poder'],
+      ['Q', 'Abrir o livro do Johnny, onde ficam as cartas de fala'],
       ['Esc', 'Pausar ou voltar'],
     ],
     texto: 'O contorno de João mostra como ele está. Quanto mais <b>vermelho</b>, maior a <b>euforia</b>. Ela sobe quando João fica parado, leva golpe de som ou de luz, ou fica no meio da multidão. Andar, rolar e pular descarregam, e lugar alto ajuda. Com a euforia em zero, continue se movendo: o contorno vai ficando <b>azul</b> até entrar em <b>Flow</b>: mais velocidade por alguns segundos. Se o vermelho chegar ao limite, o corpo de João desliga por um instante. O elmo do Rei Goblin segura o som.',
@@ -126,17 +128,26 @@ export default {
     estou: ['ESTOU', 'Dizer como ele está.'],
     aqui: ['AQUI', 'Mostrar onde ele está.'],
   },
-  // telas das cartas e a frase final
-  cartas_tela: {
-    titulo: 'Cartas do João',
-    tecla: 'Tecla <kbd>{n}</kbd> ou toque na carta',
-    responde: 'João responde com uma carta',
+  // livro do Johnny: guarda as cartas, responde perguntas e monta a frase final
+  livro: {
+    titulo: 'Livro do Johnny',
+    fala: 'Cartas de fala',
+    fala_sub: 'Para conversar',
+    poder: 'Cartas de poder',
+    poder_sub: 'Para conversar e lutar',
+    guardada: 'Carta de fala, guardada no livro <kbd>Q</kbd>',
+    tecla: 'Carta de poder <kbd>{n}</kbd>',
+    dica: 'Toque nas cartas para montar uma frase e depois em Falar.',
+    carrega: 'O pato carrega: {itens}.',
+    pato: 'O pato ouviu tudo direitinho.',
+    falar: 'Falar',
+    fechar: 'Fechar',
+    vazia: 'Carta que falta encontrar',
+    tirar: 'Tirar {nome} da frase',
     frase: 'Chame as três pessoas e diga onde João está. Escolha 5 cartas.',
     espaco: 'Espaço {n}',
     quase: 'Quase. Depois dos três nomes vêm ESTOU e AQUI.',
     ajuda: 'O pato aponta com a asa: primeiro MÃE, PAI e IRMÃ. Depois, ESTOU e AQUI.',
-    carrega: 'O pato carrega: {itens}.',
-    carrega_nada: 'O pato ainda não carrega nada.',
   },
   // o que o pato carrega
   itens: {
@@ -379,8 +390,10 @@ export default {
       ['Feito com', ['Three.js', 'Músicas e sons gerados com ElevenLabs', 'Letras Fredoka e Grenze']],
     ],
     dedica: 'Para quem sente o mundo com intensidade e tem muito a dizer, com ou sem voz.',
-    obrigado: 'Obrigado por jogar!',
+    obrigado: 'Obrigado por jogar o demo!',
+    siga: 'Nos siga nas redes',
     pular: 'Pular',
+    continuar: 'Continuar',
   },
 
   fim: {

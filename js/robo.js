@@ -34,7 +34,7 @@ function luta(e, d, dt) {
 // falas, respostas com cartas e tela de derrota: espera dar tempo de ler
 function telas(dt) {
   if ($('#screen').className === 'dr' && !$('#screen').hidden) { R.faz = 'Vai tentar de novo'; if ((escT += dt) > 3) { escT = 0; $('[data-m="de-novo"]')?.click(); } return 1; }
-  const p = $('#pick'); if (!p.hidden) { R.faz = 'Escolhendo as cartas'; if ((escT += dt) > 1.3) { escT = 0; const b = p.querySelector('.slots') ? p.querySelector(`.bank [data-k="${FRASE[p.querySelectorAll('.slots [data-r]:not(.emp)').length]}"]:not([disabled])`) : p.querySelector('[data-k]'); b?.click(); } return 1; }
+  const p = $('#pick'); if (!p.hidden) { R.faz = 'Escolhendo as cartas'; if ((escT += dt) > 1.3) { escT = 0; const b = p.querySelector('.slots') ? p.querySelector(`.bank [data-k="${FRASE[p.querySelectorAll('.slots [data-r]:not(.emp)').length]}"]:not([disabled])`) : p.querySelector('[data-k]:not([disabled])'); b?.click(); } return 1; }
   const d = $('#dlg'); if (!d.hidden) { R.faz = 'Lendo a conversa'; if (d.classList.contains('ok') && (falaT += dt) > .9 + $('#dt').textContent.length * .028) { falaT = 0; F.press('use'); } return 1; }
   escT = falaT = 0; return 0;
 }

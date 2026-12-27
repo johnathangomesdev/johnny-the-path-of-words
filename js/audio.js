@@ -69,6 +69,7 @@ export function toque(n, t = 0) {
   if (!on || ac.state !== 'running') return; const b = buf[n], d = b ? b.duration : 1, T = ac.currentTime + t; livre = Math.max(livre, T + d); if (t) setTimeout(() => play(n), t * 1000); else play(n);
   const g = fundo.gain; g.cancelScheduledValues(ac.currentTime); g.setTargetAtTime(TOQ[n], ac.currentTime, .12); g.setTargetAtTime(1, livre - .5, .6);
 }
+export const tempo = n => buf[G[n]?.[0]]?.duration || .6; // quanto dura um som gravado, em s
 export const falta = () => on && ac.state === 'running' ? Math.max(0, livre - ac.currentTime) : 0;
 const M = {
   menu: [.34, [0, 5, 3, 7], [0, 2, 4, 7, 9], 57], floresta: [.27, [0, 5, 0, 7], [0, 2, 4, 7, 9], 60], rio: [.25, [0, 9, 5, 7], [0, 2, 4, 7, 11], 62], castelo: [.3, [0, 8, 5, 7], [0, 2, 3, 7, 8], 53], miradouro: [.36, [0, 7, 9, 5], [0, 2, 4, 7, 9], 60],
