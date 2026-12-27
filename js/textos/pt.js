@@ -29,6 +29,8 @@ export default {
     ajuda: 'Ajuda',
     voltar: 'Voltar',
     inicial: 'Menu inicial',
+    derrota: 'Derrota',
+    volta_inicial: 'Voltar ao menu inicial',
     capitulos_nota: 'Todos abertos para você avaliar.',
     detalhes: 'Detalhes {n}/9',
     carregando: 'Carregando…',
@@ -153,7 +155,6 @@ export default {
     segredo_coracao: ' · mais um coração!',
     travou: 'Foi estímulo demais e o corpo desligou por um instante. Ande, role e pule para descarregar a <b>euforia</b> antes que ela encha.',
     flow: '<b>Flow!</b> Corpo e mundo no mesmo ritmo: João anda e ataca mais rápido por alguns segundos. Um golpe de som ou luz corta na hora.',
-    desmaio: 'João respira fundo.<br>A borboleta o leva de volta a um lugar tranquilo.',
     pintado: '<b>Pintado de escuro!</b> A luz dele agora agita João muito menos.',
   },
 
