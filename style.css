@@ -71,3 +71,4 @@ kbd{border-radius:7px;font-weight:600}.bar{border-radius:99px;box-shadow:0 0 0 3
 
 .golpe{position:absolute;color:#fff;text-align:center;transform:translate(-50%,-100%);white-space:nowrap;animation:gp .9s forwards}.golpe b{font-size:calc(62.4px*var(--u));line-height:.85;color:#ffd23f;display:inline-block;animation:pop .15s}.golpe span{font-size:calc(22.4px*var(--u));margin-left:6px}.golpe em{display:block;font-size:calc(24px*var(--u));color:#ff8a6a}.apaga .golpe{visibility:hidden}@keyframes gp{0%,65%{opacity:1}100%{margin-top:-30px;opacity:0}}
 #combo{display:none!important}
+/* opções (Esc) */#screen.pm nav{grid-template-columns:1fr 1fr;width:100%;margin-top:18px}#screen.pm h2{margin-bottom:0}#screen.pm .meta{margin:4px 0 12px}
