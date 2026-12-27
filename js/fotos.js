@@ -27,7 +27,7 @@ const solta = o => { const g = new T.Group(); g.add(o); return g; };
 const FOTO = {
   joao: () => [cabJ(0), 0, .04, 1.08, .42], joaoelmo: () => [cabJ(1), 0, .06, 1.16, .42],
   estou: () => { const g = new T.Group(), t = peca(J3.tronco()), c = cabJ(0), a = peca(J3.perna(1)), b = peca(J3.perna(-1)), q = peca(J3.quadril()), m = [J3.mao(1), J3.mao(-1)]; t.position.y = .48; c.position.set(0, 1.18, .02); a.position.set(.13, 0, 0); b.position.set(-.13, 0, 0); q.position.y = .48; m.forEach((h, i) => { h.position.set((i ? -1 : 1) * .42, i ? .55 : 1.08, .06); }); const L = [.13, -.13].map(x => { const o = peca(J3.osso(.11, .1)); o.position.set(x, .32, 0); o.scale.y = .32; return o; }); g.add(t, c, a, b, q, ...m, ...L); return [g, 0, .8, 1.78, .3]; },
-  pato: () => { J3.pato3(.016, { x: 0, y: 0, z: 0, a: Math.PI / 2, v: 0, an: 'parado' }); J3.reinicia(); return [solta(J3.PATO), .02, .72, 1.12, .4]; },
+  pato: () => { J3.pato3off(); J3.pato3(.016, { x: 0, y: 0, z: 0, a: Math.PI / 2, v: 0, an: 'parado' }); J3.reinicia(); return [solta(J3.PATO), .02, .72, 1.12, .4]; },
   rei: () => mon('king', 1.95, 1.75), colosso: () => mon('colosso', 1.75, 2.1), mestre: () => mon('mestre', 2.45, 1.75), mago: () => mon('mago', 1.95, 1.65),
   mae: () => fam('mae', 1.27, 1.22), pai: () => fam('pai', 1.42, 1.2), irma: () => fam('irma', 1.03, 1.14), irma0: () => fam('irma0', .97, .96),
   borboleta: () => { const b = borboleta(() => { }); b.o.children.at(-1).visible = false; b.move(0, 0, 0, 0); b.o.quaternion.identity(); b.o.children[0].rotation.y = -.35; b.o.children[1].rotation.y = .35; return [solta(b.o), 0, .06, 1.16, 0]; },

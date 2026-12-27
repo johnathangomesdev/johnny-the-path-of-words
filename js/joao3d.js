@@ -298,7 +298,7 @@ const D3 = { yaw: 0, f: 0, mv: 0, co: 0, vo: 0, bo: 0, novo: 1, ab: 0 }; let voa
 export const pato3off = () => { P3.visible = false; D3.novo = 1; };
 // anda gingando (o peso cai no pé que pisa), corre de asas abertas, bate as asas no ar e tira o chapéu na reverência
 export function pato3(d, { x, y, z, a, v, an, z0 = 0, passo = 0 }) {
-  const g0 = dt, n0 = novo; dt = d; novo = D3.novo; const ir = (k, b, w) => { D3[k] += (b - D3[k]) * ex(w); }, voo = an === 'voar', giro0 = novo ? 0 : Math.atan2(Math.sin(a - D3.yaw), Math.cos(a - D3.yaw)); D3.yaw += giro0 * ex(11);
+  const g0 = dt, n0 = novo; dt = d; novo = D3.novo; const ir = (k, b, w) => { D3[k] += (b - D3[k]) * ex(w); }, voo = an === 'voar', giro0 = novo ? 0 : Math.atan2(Math.sin(a - D3.yaw), Math.cos(a - D3.yaw)); if (novo) D3.yaw = a; /* acabou de aparecer: já olha para o lado certo */ else D3.yaw += giro0 * ex(11);
   ir('mv', !voo && v > .35 ? 1 : 0, 12); ir('co', !voo ? lim((v - 2.6) / 1.6) : 0, 9); ir('vo', voo ? 1 : 0, 18); ir('bo', passo > 0 ? 1 : 0, 9); if (voo && !voaB) chute('psq', 2.2); if (!voo && voaB) chute('psq', -3); voaB = voo;
   D3.f = (D3.f + d * (1.35 + v * .33) * D3.mv) % 1; const t = tt, c = TC(D3.f), k = D3.mv, co = D3.co, vo = D3.vo, bo = D3.bo, u2 = Math.cos((D3.f - .12) * 2 * TAU), sq = mola('psq', .012 * TX(t * 2.6) * (1 - k) - mix(.02, .035, co) * u2 * k, 19, .55), ey = 1 + Math.max(-.2, Math.min(.2, sq));
   const inc = mola('pin', .2 * co + .08 * k + .22 * vo + bo * (passo > 1 ? .5 : .1), 14, .85), rol = mola('pro', k * mix(.15, .1, co) * TC(D3.f - .22) - giro0 * .12, 18, .85), base = .33 + k * mix(.012, .03, co) * -u2 + sq * .3;
