@@ -189,20 +189,28 @@ function espalha(d) {
 }
 // sopro: empurrão na grama que volta balançando; força acima de 1 = golpe de espada ou queda (raio maior)
 let nS = 0, sX = 0, sZ = 0; const sopro = (x, z, f) => { uRa.value[nS = (nS + 1) % 8].set(x, z, 0, f); };
+// o que a espada arrastada encontra perto do João: cenário, caixas e vasos, degraus altos, família e monstros
+function juntaFirmes() {
+  const L = J3.firmes, w = G.w, X = Math.floor(P.x), Z = Math.floor(P.z); L.length = 0; if (!w || !G.save?.sword) return;
+  for (let i = -4; i < 5; i++) for (let j = -4; j < 5; j++) { for (const c of w.firme?.get((X + i) + ',' + (Z + j)) || []) if (c[3] > P.y + .1) L.push(c); if (Math.abs(i) < 4 && Math.abs(j) < 4) { const h = w.H(X + i + .5, Z + j + .5); if (h > P.y + .6) L.push([X + i + .5, Z + j + .5, .52, h]); } }
+  for (const o of G.obs) if (Math.abs(o.x - P.x) < 4 && Math.abs(o.z - P.z) < 4) L.push([o.x, o.z, o.r + .06, o.y + o.h + .05]);
+  for (const e of G.en) if (Math.abs(e.x - P.x) < 5 && Math.abs(e.z - P.z) < 5 && Math.abs(e.y - P.y) < 1.5) L.push([e.x, e.z, e.r + .05, e.y + 1.1 + e.r]);
+}
 // tufos: cada metade vai para um lado do caminho do João; atrás dele elas fecham, passam do ponto e assentam
 let tufW = null, tfx = 0, tfz = 0, tdx = 1, tdz = 0; const abertos = new Map();
 function stepTufos(dt) {
   const w = G.w; if (tufW !== w) { tufW = w; abertos.clear(); tfx = P.x; tfz = P.z; } const mx = P.x - tfx, mz = P.z - tfz, m = Math.hypot(mx, mz); tfx = P.x; tfz = P.z; if (m > .008 && m < 1) { tdx = mx / m; tdz = mz / m; }
-  if (w.tufos) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of w.tufos.get((Math.floor(P.x) + i) + ',' + (Math.floor(P.z) + j)) || []) if (!abertos.has(t) && Math.hypot(t.x - P.x, t.z - P.z) < 1.15 && Math.abs(P.y - t.y) < .55) abertos.set(t, { m: [-1, 1].map(s => ({ s, x: 0, z: 0, vx: 0, vz: 0, l: 0 })), dx: 0, dz: 0 });
+  const La = J3.lam3, naLam = (x, z) => { const q = clamp((x - La.x) * La.ux + (z - La.z) * La.uz, .35, 2.3), a = x - La.x - La.ux * q, b = z - La.z - La.uz * q; return [a, b, Math.hypot(a, b)]; }, R = La.on ? 3 : 1;
+  if (w.tufos) for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) for (const t of w.tufos.get((Math.floor(P.x) + i) + ',' + (Math.floor(P.z) + j)) || []) if (!abertos.has(t) && (Math.hypot(t.x - P.x, t.z - P.z) < 1.15 || La.on && naLam(t.x, t.z)[2] < .6) && Math.abs(P.y - t.y) < .55) abertos.set(t, { m: [-1, 1].map(s => ({ s, x: 0, z: 0, vx: 0, vz: 0, l: 0 })), dx: 0, dz: 0 });
   let n = 0; for (const [t, a] of abertos) {
-    const rx = t.x - P.x, rz = t.z - P.z, perto = Math.hypot(rx, rz) < 1.2 && Math.abs(P.y - t.y) < .55;
-    if (perto && Math.abs(a.dx * tdx + a.dz * tdz) < .7) { // entrou ou mudou de rumo: escolhe o lado de cada metade
-      a.dx = tdx; a.dz = tdz; const c = -rx * a.dz + rz * a.dx, q = a.m.map(h => c - (h.s * t.ox + h.x) * a.dz + (h.s * t.oz + h.z) * a.dx); if (Math.abs(c) < .5) { const d = q[1] - q[0], g = Math.abs(d) < .02 ? 1 : Math.sign(d); a.m[1].l = g; a.m[0].l = -g; } else a.m[0].l = a.m[1].l = Math.sign(c); }
+    let rx = t.x - P.x, rz = t.z - P.z, dx = tdx, dz = tdz; const longe = Math.hypot(rx, rz); let perto = longe < 1.2 && Math.abs(P.y - t.y) < .55, lam = 0; if (La.on && longe > .75 && Math.abs(P.y - t.y) < .55) { const q = naLam(t.x, t.z); if (q[2] < .75) { [rx, rz] = q; dx = La.ux; dz = La.uz; perto = true; lam = 1; } } // deitada, a lâmina também abre os tufos
+    if (perto && Math.abs(a.dx * dx + a.dz * dz) < .7) { // entrou ou mudou de rumo: escolhe o lado de cada metade
+      a.dx = dx; a.dz = dz; const c = -rx * a.dz + rz * a.dx, q = a.m.map(h => c - (h.s * t.ox + h.x) * a.dz + (h.s * t.oz + h.z) * a.dx); if (Math.abs(c) < .5) { const d = q[1] - q[0], g = Math.abs(d) < .02 ? 1 : Math.sign(d); a.m[1].l = g; a.m[0].l = -g; } else a.m[0].l = a.m[1].l = Math.sign(c); }
     if (!perto) a.dx = a.dz = 0; let vivo = perto;
-    for (const h of a.m) { let ax = 0, az = 0; if (perto) { const c = -(rx + h.s * t.ox) * a.dz + (rz + h.s * t.oz) * a.dx, al = Math.abs(rx * a.dx + rz * a.dz), k = 1 - clamp((al - .6) / .5, 0, 1) ** 2, e = Math.min(.72, Math.max(0, .46 - h.l * c)) * h.l * k; ax = -a.dz * e; az = a.dx * e; }
+    for (const h of a.m) { let ax = 0, az = 0; if (perto) { const c = -(rx + h.s * t.ox) * a.dz + (rz + h.s * t.oz) * a.dx, al = lam ? 0 : Math.abs(rx * a.dx + rz * a.dz), k = 1 - clamp((al - .6) / .5, 0, 1) ** 2, e = Math.min(.72, Math.max(0, .46 - h.l * c)) * h.l * k; ax = -a.dz * e; az = a.dx * e; }
       const abre = Math.hypot(ax, az) > Math.hypot(h.x, h.z) - .02, W = abre ? 24 : 11, Z = abre ? .7 : .3; for (let i = 0; i < 2; i++) { const d = dt / 2; h.vx += ((ax - h.x) * W * W - 2 * Z * W * h.vx) * d; h.vz += ((az - h.z) * W * W - 2 * Z * W * h.vz) * d; h.x += h.vx * d; h.z += h.vz * d; }
       if (Math.abs(h.x) + Math.abs(h.z) + (Math.abs(h.vx) + Math.abs(h.vz)) * .1 > .012) vivo = true; }
-    if (!vivo || Math.hypot(rx, rz) > 6) { abertos.delete(t); continue; } for (const h of a.m) if (n < NM) uMe.value[n++].set(t.x + h.s * t.ox, t.z + h.s * t.oz, h.x, h.z); }
+    if (!vivo || longe > 6) { abertos.delete(t); continue; } for (const h of a.m) if (n < NM) uMe.value[n++].set(t.x + h.s * t.ox, t.z + h.s * t.oz, h.x, h.z); }
   for (; n < NM; n++) uMe.value[n].set(0, -999, 0, 0);
 }
 function stepCena(dt) {
@@ -293,7 +301,7 @@ function stepP(dt) {
 }
 function land(pl) { P.air = 0; P.vy = 0; snd.play('land'); fx('puff', P.x, P.y + .1, P.z, { life: .3, s: .6 }); if (pl) { P.st = 'idle'; P.la = G.t; shock(P.x, P.y, P.z, 2.8, 1); } }
 function drawP(dt) { // tempo das poses em tiques de 1/60 s; as poses e a montagem ficam em joao.js
-  const Q = J3; J3.inicio(G.hold > 0 ? 0 : dt, P.mv, P, (x, z) => G.w.H(x, z)); const S = G.hideSword ? 0 : comArco() ? 2 : G.save?.sword ? 1 : 0, hm = G.save?.helm ? 1 : 0, sj = G.dirty ? 1 : 0, d = G.hold > 0 ? 0 : dt * 60, ar = P.air > .1, passo = P.mv ? J.anda(P.wk || 0) : null;
+  const Q = J3; juntaFirmes(); let pe = 0; for (const e of G.en) if (Math.hypot(e.x - P.x, e.z - P.z) - e.r < 3.6) pe = 1; J3.alvoPerto(pe); J3.inicio(G.hold > 0 ? 0 : dt, P.mv, P, (x, z) => G.w.H(x, z)); const S = G.hideSword ? 0 : comArco() ? 2 : G.save?.sword ? 1 : 0, hm = G.save?.helm ? 1 : 0, sj = G.dirty ? 1 : 0, d = G.hold > 0 ? 0 : dt * 60, ar = P.air > .1, passo = P.mv ? J.anda(P.wk || 0) : null;
   if (P.st !== 'idle' || ar || !S) { P.gua = null; P.ass = 99; } if (P.mv || P.st !== 'idle' || ar) P.pt = 0; else if (!P.gua) P.pt = (P.pt || 0) + d;
  
   if (P.fz > 0) { const t0 = P.fzt || 0, t1 = P.fz0 - P.fz; P.fzt = t1; J3.encolhe(P.f, hm, t1, G.shut ? 9 : P.fz, S, sj); if (S && t0 < .2 && t1 >= .2) { snd.play('finca'); poeira(P.x - Math.cos(P.f) * .5, P.y, P.z - Math.sin(P.f) * .5, .2); } }
