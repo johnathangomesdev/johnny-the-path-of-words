@@ -23,13 +23,13 @@ const dentro = (k, f = 1) => { const a = AREAS[k]; return Math.hypot(P.x - a[2],
 const vai = k => { limpa(); atual = ''; if (P.fz > 0) { P.fz = 0; snd.muffle(0); } P.eu = P.cheio = 0; const a = AREAS[k]; const p = { som: [36, 20], luz: [74, 20], multidao: [77, 36], bonecos: [55, 48], chefes: [55, 21.5], percurso: [46, 35.5], centro: [55, 35.5] }[k]; P.fz = 0; P.st = 'idle'; place(...p); G.check = p; P.f = Math.atan2(a[3] - p[1], a[2] - p[0]); if (k === 'centro') entra(k); };
 const entra = k => { atual = k; esp = 0; banner(AREAS[k][0], AREAS[k][1]); povoa(k); if (k === 'percurso') tip('Role (<kbd>Shift</kbd>) para passar pela fresta de pedra, ao norte. Pule a água e o tronco.', 7); };
 MAPS.treino = {
-  W: 110, H: 68, theme: 'rio', nome: 'Campo de treino', sub: 'Desenvolvimento', trees: 'gggddo', seed: 12, start: [55, 35.5], flag: '#5ac8ff',
+  W: 110, H: 68, theme: 'rio', nome: 'Campo de treino', sub: 'Desenvolvimento', trees: 'gggddop', seed: 12, start: [55, 35.5], flag: '#5ac8ff',
   paint(w) {
     w.ell(55, 35, 8, 6, { t: 's' }); for (const p of [[[55, 35], [55, 16]], [[55, 35], [55, 54]], [[55, 35], [88, 36.5]], [[55, 24], [38, 21], [26, 15]], [[55, 24], [72, 21], [84, 15]]]) w.trail(p);
     w.ell(24, 14, 12, 8, { t: 'g' }); w.ell(24, 14, 8, 5, { t: 'd' }); w.ell(86, 14, 12, 8, { t: 'g' }); w.ell(86, 14, 8, 5, { t: 'd' }); w.ell(90, 37, 13, 9, { t: 'g' }); w.ell(90, 37, 9, 6, { t: 's' }); w.ell(55, 57, 11, 7, { t: 'g' }); w.ell(55, 57, 8, 4, { t: 'd' }); w.ell(55, 12, 12, 8, { t: 'g' }); w.ell(55, 12, 9, 5.5, { t: 's' });
     // percurso para oeste: água, tronco, pedra do eco, fresta, escada, lugar alto
     w.rect(16, 32, 50, 39, { t: 'g' }); w.line([[17, 35.5], [50, 35.5]], 1, { t: 'd' }); w.rect(41, 32, 43, 39, { h: -1, t: 'w' }); w.rect(27, 26, 34, 31, { t: 'g' }); w.rect(27, 31, 34, 32, { h: 1.8, t: 's' }); w.put(30, 31, { h: 0, t: 'd' }); w.line([[30.5, 29], [30.5, 35]], .8, { t: 'd', keep: 1 }); w.rect(27, 31, 30, 32, { h: 1.8, t: 's' }); w.rect(31, 31, 34, 32, { h: 1.8, t: 's' }); w.ell(20, 35.5, 6, 5, { t: 'g' }); w.rect(13, 25, 25, 31, { h: 2.4, t: 'g' }); w.line([[14, 28], [24, 28]], 1, { h: 2.4, t: 'd' }); w.rect(19, 31, 23, 33, { t: 'g' }); w.ladder(21, 31);
-    w.props.push(['log', 37, 32, 7], ['eco', 34, 33.4], ['fresta', 30, 31], ['cristal', 30.5, 27], ['tambor', 17, 9.5], ['tenda', 30, 9], ['cristal', 80, 8.5], ['cristal', 93, 9], ['tocha', 50, 30.5], ['tocha', 60, 30.5], ['tocha', 46, 8.4], ['tocha', 64, 8.4], ['estacas', 48, 52, 4], ['banco', 60, 33]);
+    w.props.push(['log', 37, 32, 7], ['eco', 34, 33.4], ['fresta', 30, 31], ['cristal', 30.5, 27], ['tree', 24.5, 21.5, 1.25], ['tambor', 17, 9.5], ['tenda', 30, 9], ['cristal', 80, 8.5], ['cristal', 93, 9], ['tocha', 50, 30.5], ['tocha', 60, 30.5], ['tocha', 46, 8.4], ['tocha', 64, 8.4], ['estacas', 48, 52, 4], ['banco', 60, 33]);
   },
   on() {
     G.duck.on = 1; G.fly.on = 0; atual = ''; meus.clear(); G.stat.fz = 0; let eco = 0, av = 0;

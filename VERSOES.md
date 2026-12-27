@@ -3,7 +3,8 @@
 Toda versão nova: mude o número em `js/ui.js` ("Versão …"), acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.22** — pinheiros em cone, com saias de galhos em pontas.
+- **0.6.23** — árvore nova, a cerejeira (sakura), com galhos à mostra e flores rosas.
+- **0.6.22** ([`c12d551`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/c12d551)) — pinheiros em cone, com saias de galhos em pontas.
 - **0.6.21** ([`d229666`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/d229666)) — folhagem própria: folhinhas nas moitas, agulhas em fileiras nos pinheiros, folhas largas nas árvores.
 - **0.6.20** ([`be8091e`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/be8091e)) — copas das árvores e moitas com textura de folhas no lugar das bolinhas.
 - **0.6.19** ([`4f00216`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/4f00216)) — combo em cima do inimigo, 1 hit por golpe; vozes novas dos inimigos comuns; moita só nasce na grama; bordas novas entre grama, terra e pedra.
