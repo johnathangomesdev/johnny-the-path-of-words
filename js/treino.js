@@ -4,7 +4,7 @@ import { G, P, place, spawn, wave, tele } from './game.js';
 import { banner, tip, say } from './ui.js'; import { npc, rmNpc, VIS, VIS0, miraCam } from './game.js';
 import { MAPS } from './story.js';
 const F = G.fn, TAU = Math.PI * 2;
-// ---------- boneco de palha: não ataca, não morre e mede o dano
+// ---------- boneco de palha: não ataca, não morre e conta os golpes
 F.EF.boneco = { a: [0], m: 'palha' }; F.DEF.boneco = { hp: 1e6, sp: 0, r: .5, h: 1.9, mass: 1e6, boneco: 1 }; F.AI.boneco = function* () { for (; ;) yield; };
 // ---------- áreas: [nome, dica, centro, raio, monstros]
 const roda = (k, n, x, z, r) => Array.from({ length: n }, (_, i) => [k, x + Math.cos(i / n * TAU) * r, z + Math.sin(i / n * TAU) * r * .75]);
@@ -38,7 +38,7 @@ MAPS.treino = {
   },
 };
 // ---------- a cada quadro
-let sd = [0, 0], st = 0, dano = 0, pico = 0, t0 = 0, ult = 0, golpes = 0, visto = new Map(), loop = null, lt = 0, txt = 0; const marcas = [], raio = [];
+let sd = [0, 0], st = 0, ult = 0, golpes = 0, visto = new Map(), loop = null, lt = 0, txt = 0; const marcas = [], raio = [];
 const marca = (i, x, y, z, r, col) => { const m = marcas[i] ||= F.flat(F.disc, col); m.visible = true; m.material.color.set(col); m.material.opacity = .8; m.position.set(x, y + .06, z); m.scale.set(r * 2, 1, r * 2); };
 const f0 = F.frame, op = { vida: 0, zero: 0, flow: 0, ia: 0, area: 0 };
 function quadro() {
@@ -47,12 +47,12 @@ function quadro() {
   for (const k in AREAS) if (k !== atual && dentro(k)) { if (AREAS[k][5].length || k !== 'percurso') limpa(); entra(k); break; }
   const vivos = [...meus].some(e => !e.dead); if (AREAS[atual]?.[5].length) { if (!dentro(atual, 1.7)) { limpa(); atual = ''; } else if (!vivos && renasce && (esp += 1 / 60) > 2.5) { esp = 0; meus.clear(); povoa(atual); } }
   if (G.t - st > 1 || G.t < st) { sd = [P.sb / Math.max(.5, G.t - st), P.ds / Math.max(.5, G.t - st)]; P.sb = P.ds = 0; st = G.t; }
-  // dano medido
-  for (const e of G.en) { const h = visto.get(e) ?? e.hp; if (e.hp < h) { const d = h - e.hp; if (G.t - ult > 3) { dano = golpes = 0; t0 = G.t; } dano += d; golpes++; ult = G.t; pico = d; } if (e.def.boneco) e.hp = e.max; visto.set(e, e.hp); } if (visto.size > 80) visto = new Map(G.en.map(e => [e, e.hp]));
+  // golpes acertados
+  for (const e of G.en) { const h = visto.get(e) ?? e.hp; if (e.hp < h) { if (G.t - ult > 3) golpes = 0; golpes++; ult = G.t; } if (e.def.boneco) e.hp = e.max; visto.set(e, e.hp); } if (visto.size > 80) visto = new Map(G.en.map(e => [e, e.hp]));
   // animação repetida
   if (loop && !G.dead && P.fz <= 0) { if (P.st === 'idle' && !P.gua && (lt -= 1 / 60) <= 0) { lt = .35; if (loop === 'trava') { F.trava(2.2, 'som'); } else if (loop === 'combo') { G.save.arma = 'espada'; F.press('atk'); } else if (loop === 'tiro') { G.save.arco = 1; G.save.arma = 'arco'; F.press('atk'); } else if (loop === 'roll') { P.f += Math.PI; F.press('roll'); } else if (loop === 'jump') F.press('jump'); else if (loop === 'plunge') { F.press('jump'); setTimeout(() => F.press('atk'), 220); } } if (loop === 'combo' && P.st === 'atk' && P.n < 2) P.q = 1; }
   let n = 0; if (op.area) { marca(n++, P.x, P.y, P.z, .26, '#5ac8ff'); marca(n++, P.x, P.y, P.z, 3.2, '#ffe08a'); marca(n++, P.x, P.y, P.z, 2.3, '#c890ff'); for (const e of G.en) if (n < 24) marca(n++, e.x, e.y, e.z, e.r, '#ff4a3a'); } for (; n < marcas.length; n++) marcas[n].visible = false;
-  if ((txt -= 1) < 0) { txt = 6; const e = { idle: P.mv ? 'andando' : 'parado', atk: `golpe ${P.n + 1}`, roll: 'rolando', trava: 'travado', climb: 'escalando', plunge: 'mergulho', tiro: 'atirando' }[P.st] || P.st; dados.innerHTML = [['Estado', P.air > .1 && P.st === 'idle' ? 'no ar' : e], ['Euforia', `${P.eu | 0}%`], ['Flow', P.fl > 0 ? P.fl.toFixed(1) + ' s' : P.ft > 0 ? `carregando ${P.ft.toFixed(1)} de ${F.FLOW.carga}` : 'não'], ['Sobe / desce', `+${sd[0].toFixed(0)} / −${sd[1].toFixed(0)} por s`], ['Última causa', { som: 'som', luz: 'luz', multidao: 'multidão', parado: 'parado' }[P.ek] || '—'], ['Trava', P.fz > 0 ? P.fz.toFixed(1) + ' s' : P.fzi > 0 ? `descanso ${P.fzi.toFixed(1)} s` : 'não'], ['Colados', G.cerca || 0], ['Imune a dano', P.inv > 0 || (P.st === 'roll' && P.t < .32) ? 'sim' : 'não'], ['Último golpe', pico | 0], ['Série', `${dano | 0} em ${golpes} · ${(dano / Math.max(1, ult - t0)).toFixed(0)}/s`], ['Travadas', G.stat.fz || 0], ['Inimigos', G.en.length]].map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join(''); }
+  if ((txt -= 1) < 0) { txt = 6; const e = { idle: P.mv ? 'andando' : 'parado', atk: `golpe ${P.n + 1}`, roll: 'rolando', trava: 'travado', climb: 'escalando', plunge: 'mergulho', tiro: 'atirando' }[P.st] || P.st; dados.innerHTML = [['Estado', P.air > .1 && P.st === 'idle' ? 'no ar' : e], ['Euforia', `${P.eu | 0}%`], ['Flow', P.fl > 0 ? P.fl.toFixed(1) + ' s' : P.ft > 0 ? `carregando ${P.ft.toFixed(1)} de ${F.FLOW.carga}` : 'não'], ['Sobe / desce', `+${sd[0].toFixed(0)} / −${sd[1].toFixed(0)} por s`], ['Última causa', { som: 'som', luz: 'luz', multidao: 'multidão', parado: 'parado' }[P.ek] || '—'], ['Trava', P.fz > 0 ? P.fz.toFixed(1) + ' s' : P.fzi > 0 ? `descanso ${P.fzi.toFixed(1)} s` : 'não'], ['Colados', G.cerca || 0], ['Imune a dano', P.inv > 0 || (P.st === 'roll' && P.t < .32) ? 'sim' : 'não'], ['Golpes seguidos', golpes], ['Travadas', G.stat.fz || 0], ['Inimigos', G.en.length]].map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join(''); }
 }
 const rq = () => { requestAnimationFrame(rq); if (!G.manual) quadro(); }; F.treino = { quadro, vai, op, spawn, limpa, set loop(v) { loop = v; } };
 // ---------- painel

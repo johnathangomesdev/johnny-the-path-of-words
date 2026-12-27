@@ -30,6 +30,7 @@ const G = {
   flow: ['flow', 0, 1], semflow: ['semflow', 0, 1], ritmo: ['ritmo', 0, 1], cerco: ['cerco', .02, 1], kill: ['kill', .07, 3], tremor: ['tremor', .05, 2], luzchg: ['luzchg', .04, 2], feixe: ['feixe', .05, 2],
   sombra: ['sombra', .06, 2], orbe: ['orbe', .06, 3], item: ['item', 0, 1], segredo: ['segredo', 0, 1], cura: ['cura', 0, 1], splash: ['splash', .05, 2], porta: ['porta', .03, 1], nao: ['nao', 0, 1], ui: ['ui', .03, 2],
 };
+Object.assign(G, { quebraV: ['quebra_vaso', .07, 2], quebraM: ['quebra_caixa', .07, 2] }); // vaso, caixa e barril
 // Voz de dor de cada criatura (som/dor_*.mp3); o 7º valor é o intervalo mínimo, para golpes seguidos não virarem gritaria.
 for (const k of ['gob', 'sling', 'drum', 'claro', 'vaga', 'vsom', 'sil', 'conj']) G['dor_' + k] = ['dor_' + k, .08, 2, 1, 1, 0, .16];
 for (const k of ['king', 'colosso', 'mago', 'mestre']) G['dor_' + k] = ['dor_' + k, .05, 2, 1, 1, 0, .6];
