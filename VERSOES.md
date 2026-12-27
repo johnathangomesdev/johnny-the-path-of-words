@@ -3,7 +3,8 @@
 Toda versão nova: mude o número em `js/ui.js` ("Versão …"), acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.31** — Esc abre e fecha as opções, com volume, modo suave e qualidade na mesma tela, também durante as conversas.
+- **0.6.32** — roupa do João virou moletom vermelho com capuz nas costas, bolso, cordões e barra canelada; saiu o losango amarelo.
+- **0.6.31** ([`51f6b73`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/51f6b73)) — Esc abre e fecha as opções, com volume, modo suave e qualidade na mesma tela, também durante as conversas.
 - **0.6.30** ([`b1753b1`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/b1753b1)) — poeira da caminhada também no rastro do pato.
 - **0.6.29** ([`67aa6d1`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/67aa6d1)) — orelhas do João menores e mais redondas.
 - **0.6.28** ([`2714af3`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/2714af3)) — duas mechas penteadas na frente do cabelo do João.
