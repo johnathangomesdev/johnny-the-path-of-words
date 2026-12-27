@@ -5,7 +5,7 @@ import * as snd from './audio.js';
 import { World, PIT, K, tex, uPl, uEn, uCa, uTm, MAT, n2, uRa, uMe, NM, oM, casca, cascaM } from './world.js';
 import * as ui from './ui.js';
 import { TX, com } from './textos.js';
-import { G, CARDS, HOT } from './state.js';
+import { G, CARDS, HOT, FALA } from './state.js';
 const rand = (a, b) => a + (b - a) * Math.random(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
 // ---------- estado ----------
 export { G, CARDS, HOT, Spr };
@@ -524,7 +524,7 @@ function stepStory() {
   for (const c of G.encs) { if (!c.on && !c.done && c.x !== undefined && Math.hypot(P.x - c.x, P.z - c.z) < c.r && Math.abs(P.y - G.w.H(c.x, c.z)) < 1.3) { startEnc(c); return; } if (c.on && !c.done && !c.segura && !G.en.length) { /* segura = só termina quando a história mandar */ c.i++; if (c.i < c.waves.length) wavesOf(c); else { c.done = 1; c.on = 0; clearShots(); snd.setMood(G.map.d.theme, 0); if (c.carta || c.premio) larga(c); else fecha(c); return; } } }
   for (const s of [...G.secrets]) if (Math.hypot(P.x - s.x, P.z - s.z) < .95 && Math.abs(P.y - s.y) < 1.3) { s.p.rm(); G.secrets.splice(G.secrets.indexOf(s), 1); G.save.seg[s.id] = 1; const n = Object.keys(G.save.seg).length; if (n % 3 === 0) { setMax(); P.hp = Math.min(P.max, P.hp + 1); } snd.play('segredo'); ui.secret(s.n, n); for (let i = 0; i < 6; i++) fx('star', s.x + rand(-.5, .5), s.y + rand(0, 1), s.z, { vy: 1.5, life: .8, s: .6 }); store(); }
 }
-export const setMax = () => { P.max = (5 + (has('eu') ? 1 : 0) + Math.floor(Object.keys(G.save.seg).length / 3)); };
+export const setMax = () => { P.max = (5 + G.save.cards.filter(c => FALA.includes(c)).length /* cada carta de fala dá um coração */ + Math.floor(Object.keys(G.save.seg).length / 3)); };
 export const secret = (id, x, z, n) => { if (G.save.seg[id]) return; const s = { id, x: x + .5, z: z + .5, y: G.w.H(x, z), n, p: new Spr('star', { shadow: 0 }) }; G.secrets.push(s); };
 export const npc = (f, x, z, flip) => { const n = { x, z, y: G.w.H(x, z), flip, f, p: new Spr(), sh: flat(blob), wt: 0 }; n.sh.material.opacity = .32; n.k3 = ['mago', 'mestre', 'magof'].find(k => EF[k].a[0] === f || EF[k].o[0] === f); G.npcs.push(n); return n; };
 // feitiço do mago: a pessoa fica azulada dentro de um cristal
