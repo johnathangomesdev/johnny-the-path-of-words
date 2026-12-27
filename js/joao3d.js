@@ -256,6 +256,7 @@ export function ergue(F, helm, t, fim, armado, suja) {
   const k = lim((t - .16) / .2), sobe = (1 - (1 - k) ** 3) * (1 - vai(fim)), pre = Math.sin(Math.PI * lim(t / .22)); if (t < .3 && t > .16 && !E.erg) { chute('sq', 3.2); E.erg = 1; } if (t < .1) E.erg = 0;
   guarda(F, helm, { al: [0, 0], bl: 2.6 * pre - 1 * sobe, cb: 1.4 * pre - 2.2 * sobe, br: 0, pt: 0 }, armado, suja); const p = M.md.position.clone(), alto = L2(V(-.24, 1.98 + .025 * Math.sin(tt * 3), .16)); p.y -= .14 * pre; M.md.position.copy(p.lerp(alto, sobe)); M.md.fecha(sobe > .6);
 }
+export const maoEsquerda = v => v.copy(M.me.position).add(R3.position), topo = v => M.elmo.getWorldPosition(v);
 export const maoDireita = v => v.copy(M.md.position).add(R3.position);
 // ---------- força: puxar o tronco e arrancar a espada da pedra. t = segundos desde o começo
 // a crosta de sujeira fica por cima da espada limpa e se solta da ponta para o cabo (k = quanto ainda resta)

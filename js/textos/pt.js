@@ -169,6 +169,7 @@ export default {
   // avisos que valem em qualquer capítulo
   avisos: {
     carta: 'O último monstro deixou cair uma carta! Chegue perto para pegar.',
+    equipamento: 'O chefe deixou cair um equipamento no meio da arena! Chegue perto para pegar.',
     segredo: 'Detalhe que só o João viu · {n} de 9',
     segredo_coracao: ' · mais um coração!',
     travou: 'Foi estímulo demais e o corpo desligou por um instante. Ande, role e pule para descarregar a <b>euforia</b> antes que ela encha.',
