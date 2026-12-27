@@ -26,8 +26,9 @@ function luta(e, d, dt) {
   const lado = G.beams.some(b => { const x = P.x - b.e.x, z = P.z - b.e.z; return x * Math.cos(b.a) + z * Math.sin(b.a) > 0 && Math.abs(-x * Math.sin(b.a) + z * Math.cos(b.a)) < 1.1; }) || G.proj.some(s => { if (s.so) return 0; const x = P.x - s.x, z = P.z - s.z, v = Math.hypot(s.vx, s.vz) || 1, f = (x * s.vx + z * s.vz) / v; return f > 0 && f < 2.4 && Math.abs(-x * s.vz + z * s.vx) / v < .7; });
   if (lado && chao && P.cdR <= 0) { let b = a + Math.PI / 2; if (!reta(P.x + Math.cos(b) * 2.6, P.z + Math.sin(b) * 2.6)) b += Math.PI; if (reta(P.x + Math.cos(b) * 2.6, P.z + Math.sin(b) * 2.6)) { anda(Math.cos(b), Math.sin(b)); F.press('roll'); return; } }
   const perto = G.en.filter(q => Math.hypot(q.x - P.x, q.z - P.z) - q.r < 3.6).length; if (P.eu > 65) carta('calma'); if (perto > 3) carta('luz'); if (perto > 3 || e.def.boss && Math.random() < dt) carta('ajuda'); if (e.def.boss && d < 3) carta('olhar');
-  const arco = G.save.arco && e.def.luz && !(e.tinta > 0) && d > 2.4 && d < 10; if (G.save.arco && (G.save.arma === 'arco') !== !!arco && P.st === 'idle' && !P.quer && cd <= 0) { F.press('bow'); cd = .35; return; }
+  const arco = G.save.arco && (e.alto ? d < 13 : e.def.luz && !(e.tinta > 0) && d > 2.4 && d < 10); if (G.save.arco && (G.save.arma === 'arco') !== !!arco && P.st === 'idle' && !P.quer && cd <= 0) { F.press('bow'); cd = .35; return; }
   if (arco) { anda(0, 0); if (cd <= 0) { F.press('atk'); cd = .25; } return; }
+  const sala = e.alto && G.encs.find(c => c.on && c.sala); if (sala) return vai(sala.x, sala.z, dt); // não dá para chegar nele: volta ao meio da sala
   if (d - e.r > 1.55) vai(e.x, e.z, dt); else { anda(Math.cos(a) * .3, Math.sin(a) * .3); if (cd <= 0 && !onda) { F.press('atk'); cd = .16; } }
 }
 // falas, respostas com cartas e tela de derrota: espera dar tempo de ler

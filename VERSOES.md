@@ -3,7 +3,8 @@
 Toda versão nova: mude `VERSAO` em `js/ui.js`, acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.46** — opção "Assistir ao robô" na versão de desenvolvimento: ele joga a história sozinho; a tecla R liga e desliga em qualquer partida.
+- **0.6.47** — castelo ganha a sala dos vigias: monstros em torres altas que só a flecha alcança; a escada para a galeria fica nela.
+- **0.6.46** ([`2669555`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/2669555)) — opção "Assistir ao robô" na versão de desenvolvimento: ele joga a história sozinho; a tecla R liga e desliga em qualquer partida.
 - **0.6.45** ([`7825100`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/7825100)) — a carta cai do último monstro e fica brilhando no chão; ao pegar, João levanta a mão e ela aparece em cima.
 - **0.6.44** ([`5ed005e`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/5ed005e)) — sem corações, João desmaia no chão, a tela escurece e aparece Derrota, com Continuar e Voltar ao menu inicial.
 - **0.6.43** ([`04dca05`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/04dca05)) — novo começo: fuga dos goblins, tronco para puxar, tronco para passar rolando, penhasco e espada arrancada da pedra; ataque dos goblins com eco; território deles de terra com bandeiras; olhos do mago; manta sem grama.
