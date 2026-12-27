@@ -57,7 +57,7 @@ export default {
   },
 
   opcoes: {
-    volumes: { geral: 'Volume geral', musica: 'Música', efeitos: 'Efeitos sonoros' },
+    volumes: { geral: 'Volume geral', musica: 'Música', efeitos: 'Efeitos sonoros', voz: 'Narrador' },
     suave: 'Menos brilho e tremor',
     ligado: 'Ligado',
     desligado: 'Desligado',

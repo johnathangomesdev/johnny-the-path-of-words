@@ -1,10 +1,10 @@
 // Efeitos gravados em som/*.mp3 (tabela G) e trilha em som/mus_*.mp3 (tabela TRI); passo, puxar o arco e bip são sintetizados, e o sintetizado também cobre um arquivo que falhar. Nada agudo nem repentino: o jogo fala de sensibilidade sonora e não pode machucar quem joga.
-let ac, master, music, fx, lp, on = false; export const vol = { geral: .7, musica: .6, efeitos: .7 };
+let ac, master, music, fx, lp, on = false; export const vol = { geral: .7, musica: .6, efeitos: .7, voz: .85 };
 export function start() {
   if (on) { ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  try { ac = new C(); } catch { return; } on = true; master = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; const k = ac.createDynamicsCompressor(); music = ac.createGain(); fx = ac.createGain(); fundo = ac.createGain(); fundo.connect(music); music.connect(lp); fx.connect(lp); lp.connect(k); k.connect(master); master.connect(ac.destination); apply(); next = ac.currentTime + .1; setInterval(tick, 60); seco = ac.createGain(); seco.connect(k); carrega(); apply(); escolhe();
+  try { ac = new C(); } catch { return; } on = true; master = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; const k = ac.createDynamicsCompressor(); music = ac.createGain(); fx = ac.createGain(); fundo = ac.createGain(); baixa = ac.createGain(); fundo.connect(baixa); baixa.connect(music); music.connect(lp); fx.connect(lp); lp.connect(k); k.connect(master); master.connect(ac.destination); apply(); next = ac.currentTime + .1; setInterval(tick, 60); seco = ac.createGain(); seco.connect(k); vozG = ac.createGain(); vozG.connect(k); carrega(); apply(); escolhe();
 }
-export function apply() { if (!on) return; master.gain.value = vol.geral; music.gain.value = vol.musica * .55; fx.gain.value = vol.efeitos * .7; if (seco) seco.gain.value = fx.gain.value; }
+export function apply() { if (!on) return; master.gain.value = vol.geral; music.gain.value = vol.musica * .55; fx.gain.value = vol.efeitos * .7; if (seco) seco.gain.value = fx.gain.value; if (vozG) vozG.gain.value = vol.voz; }
 export const muffle = x => { if (on) lp.frequency.setTargetAtTime(x ? 170 : 9000, ac.currentTime, x ? .08 : .5); };
 export const pause = p => { if (on) p ? ac.suspend() : ac.resume(); };
 function tone(f, d, { t = 0, to = f, type = 'sine', v = .2, a = .008, out = fx } = {}) { const T = ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), T + d); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.exponentialRampToValueAtTime(.0008, T + d); o.connect(g); g.connect(out); o.start(T); o.stop(T + d + .02); }
@@ -38,7 +38,7 @@ for (const k of ['gob', 'sling', 'drum', 'claro', 'vaga', 'vsom', 'sil', 'conj']
 for (const k of ['king', 'colosso', 'mago', 'mestre']) G['dor_' + k] = ['dor_' + k, .05, 2, 1, 1, 0, .6];
 for (const k of ['gob', 'sling', 'drum']) G['dor_' + k + 's'] = ['dor_' + k, .06, 2, .8, 1, 0, .16]; G.dor_magof = ['dor_mago', .04, 2, .86, 1, 0, .6]; G.pedra = ['tremor', .12, 3, 1.5, .5, .5]; // as sombras gritam mais grave
 const buf = {}, vivos = {}, ult = {}; let seco;
-function carrega() { for (const a of new Set(Object.values(G).map(g => g[0]))) fetch(`som/${a}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { buf[a] = b; }).catch(() => { }); }
+function carrega() { for (const a of new Set([...NARRA, ...Object.values(G).map(g => g[0])])) fetch(`som/${a}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { buf[a] = b; }).catch(() => { }); }
 // eco: repetição mais fraca, mais grave e mais abafada do mesmo som. v = volume, r = velocidade, f = corte dos agudos
 export const play = (n, eco) => {
   if (!on || ac.state !== 'running') return; const g = G[n], b = g && buf[g[0]]; if (!b) { if (!eco) S[n]?.(); return; } const k = eco ? n + '~' : n, lim = eco ? 6 : g[2];
@@ -47,6 +47,14 @@ export const play = (n, eco) => {
   const v = ac.createGain(); v.gain.value = (g[4] || 1) * (eco?.v ?? 1); if (eco) { const q = ac.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = eco.f || 900; s.connect(q); q.connect(v); } else s.connect(v); v.connect(n === 'trava' ? seco : fx); s.start(); if (g[5]) { v.gain.setValueAtTime(g[4], T + g[5] * .4); v.gain.linearRampToValueAtTime(0, T + g[5]); s.stop(T + g[5] + .01); } // o travamento abafa tudo: o som dele passa por fora do filtro
 };
 // música: frases curtas em escala pentatônica, um clima por capítulo
+// ---------- narrador (som/narra_*.mp3): fala junto com o texto. A música abaixa enquanto ele fala, e o travamento do João não o abafa (passa por fora do filtro)
+let baixa, vozG, nv = null; const NARRA = ['01', '02', '03', '06', '07', '08', '09', '10', '12', '13', '14', '15', '16'].map(k => 'narra_' + k);
+export function cala() { if (!nv) return; const { s, g } = nv, T = ac.currentTime; nv = null; g.gain.cancelScheduledValues(T); g.gain.setTargetAtTime(0, T, .04); s.playbackRate.value = 1; s.stop(T + .25); baixa.gain.setTargetAtTime(1, T, .5); }
+export function narra(n) { // devolve quanto dura, em s (0 = sem voz)
+  cala(); const b = n && buf[n]; if (!on || ac.state !== 'running' || !b || !vol.voz || !vol.geral) return 0; const s = ac.createBufferSource(), g = ac.createGain(), T = ac.currentTime, eu = { s, g, p: 0 }; s.buffer = b; s.connect(g); g.connect(vozG); s.onended = () => { if (nv === eu) { nv = null; baixa.gain.setTargetAtTime(1, ac.currentTime, .5); } }; s.start(T + .1); baixa.gain.cancelScheduledValues(T); baixa.gain.setTargetAtTime(.35, T, .12); nv = eu; return b.duration;
+}
+export const espera = p => { if (!nv || nv.p === p) return; nv.p = p; nv.s.playbackRate.value = p ? 0 : 1; nv.g.gain.setTargetAtTime(p ? 0 : 1, ac.currentTime, .02); }; // menu aberto: ele para no meio da frase e continua dali
+export const falando = () => !!nv;
 let next = 0, step = 0, mood = 'floresta', fight = 0; export const setMood = (m, f) => { mood = m; fight = f; escolhe(); };
 // ---------- trilha gravada (som/mus_*.mp3): toca do começo e depois repete o trecho [início, fim] em s; o fim já vem fundido com o que antecede o início, então a volta não tem corte.
 const TRI = {fuga: [14.51247, 52.8956], menu: [31.83456, 69.7241], floresta: [1.53252, 48.48522], rio: [1.99692, 43.98603], castelo: [7.8019, 59.26395], king: [10.63474, 54.26839], colosso: [6.26939, 46.30152], mago: [12.91029, 54.69998], mestre: [19.11002, 59.11002]};
