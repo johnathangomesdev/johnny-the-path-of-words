@@ -194,4 +194,4 @@ export function pato3(d, { x, y, z, a, v, an, z0 = 0, passo = 0 }) {
   [W.p0, W.p1].forEach((m, i) => { const q = D3.f + (i ? .5 : 0), s = i ? -1 : 1, am = mix(.07, .13, co), le = Math.max(0, -TX(q * TAU)); m.position.set(s * .11, k * le * mix(.06, .11, co) + vo * .06, k * am * TC(q) - vo * .1 + .02); m.rotation.set(k * (le * .7 - .25 * Math.max(0, TC(q)) * (le > 0 ? 1 : 0)) + vo * (1 + .2 * TX(t * 15 + i * 2)), s * .22, 0); });
   D3.novo = 0; dt = g0; novo = n0;
 }
-export { pinta, bola, caixa, torno, tubo, peca, mat, tela, comTex, rosto, cabelo, elmo, face3, tronco, perna, quadril, osso, junta3, mao, espada, arco, flecha, matRosto, M as PECAS, P3 as PATO };
+export { pinta, bola, caixa, torno, tubo, peca, mat, tela, comTex, rosto, cabelo, elmo, face3, tronco, perna, quadril, osso, junta3, mao, espada, arco, flecha, matRosto, rastro, M as PECAS, P3 as PATO };

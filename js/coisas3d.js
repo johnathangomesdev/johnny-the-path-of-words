@@ -89,4 +89,17 @@ const mostra = e => {
   } e.p.instanceMatrix.needsUpdate = true;
 };
 const guarda = e => { e.o.visible = false; ativos.delete(e); livres.push(e); };
-export const passoGolpes = dt => { for (const e of [...ativos]) { e.t += dt; if (e.t >= TOTAL) guarda(e); else mostra(e); } }, limpaGolpes = () => { for (const e of [...ativos]) guarda(e); };
+export const passoGolpes = dt => { for (const e of [...ativos]) { e.t += dt; if (e.t >= TOTAL) guarda(e); else mostra(e); } for (const e of [...nuvens]) { e.t += dt; if (e.t >= TNUV) some(e); else infla(e); } }, limpaGolpes = () => { for (const e of [...ativos]) guarda(e); for (const e of [...nuvens]) some(e); };
+
+// ---------- poeira da caminhada, em 15 quadros: nuvem baixa, nuvem cheia, abre em seis montinhos, encolhe até virar pontos
+const MONTES = [[-.19, .6], [.58, .44], [.98, -.12], [.52, -.56], [-.34, -.54], [-.76, .02]], NB = 27, TNUV = .56, livresN = [], nuvens = new Set(), some = e => { e.p.visible = false; nuvens.delete(e); livresN.push(e); }; let gBola;
+const bolas = MONTES.flatMap(([x, y], i) => [[x, y, .25, 0, 0], [x, y, .18, .2, -.05], [x, y, .15, i & 1 ? -.05 : -.17, -.16]]).concat([[-.1, -.12, .3, 0, 0, 1], [.28, -.2, .27, 0, 0, 1]]); // [monte x, y, raio, desvio x, y, só na nuvem cheia]
+export function pegada(x, y, z, tam) { const e = livresN.pop() || (() => { gBola ||= monta([[bola(1, 0, 0, 0, 1, 1, 1, 22), '#a5845c'], [bola(.93, -.05, .17, .16, 1, 1, 1, 22), '#fffaf0', 0]], .3); const p = new T.InstancedMesh(gBola, ML, NB); p.frustumCulled = false; p.castShadow = false; cena.add(p); return { p }; })(); e.t = 0; e.sem = Math.random() * 90; e.lado = Math.random() < .5 ? -1 : 1; e.p.visible = true; e.p.position.set(x, y, z); e.p.scale.setScalar(tam); nuvens.add(e); infla(e); }
+const infla = e => {
+  const { t, sem } = e, a = Math.min(1, t / .17), g = 1 - (1 - a) ** 2, b = Math.max(0, Math.min(1, (t - .19) / (TNUV - .19))), s = 1 - (1 - b) ** 2.4; e.p.quaternion.copy(olho);
+  for (let i = 0; i < NB; i++) { let x, y, r, z = 0; const q = bolas[i];
+    if (q) { const [mx, my, R, dx, dy, meio] = q, ab = .74 + .42 * s, v = .85 + .3 * sorte(i, sem); x = mx * ab * (.45 + .55 * g) + dx * (1 - .35 * b); y = .74 + my * ab + dy * (1 - .35 * b); y = r = y * (.18 + .82 * g); r = R * v * (meio ? 1.15 * g * Math.max(0, 1 - b * 5) : (.45 + .85 * g) * (1 - s * .42) * Math.max(0, 1 - b * 1.25) ** .8); z = (meio ? .12 : 0) - my * .12; if (i % 3 && !meio) r *= 1 - .3 * b; }
+    else { const k = Math.max(0, Math.min(1, (t - .07) / (TNUV - .1))), an = (i - bolas.length + .5 + .5 * sorte(i, sem)) / (NB - bolas.length) * Math.PI * 1.1 + .1, d = .55 + .75 * (1 - (1 - k) ** 2); x = Math.cos(an) * d; y = .3 + Math.sin(an) * d * .95; r = k > 0 ? .06 * (1 - k) ** .7 : 0; }
+    mo.position.set(x * e.lado, Math.max(y, r * .8), z); mo.rotation.set(0, 0, 0); mo.scale.setScalar(Math.max(r, 1e-4)); mo.updateMatrix(); e.p.setMatrixAt(i, mo.matrix);
+  } e.p.instanceMatrix.needsUpdate = true;
+};
