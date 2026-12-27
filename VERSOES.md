@@ -3,7 +3,8 @@
 Toda versão nova: mude o número em `js/ui.js` ("Versão …"), acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.26** — cabelo do João como peruca separada, até a nuca; contorno do flow e da euforia passa por trás do pato; contorno preto da espada arrastada.
+- **0.6.27** — cabelo do João curto, escuro e repartido de lado, com contorno contínuo na testa.
+- **0.6.26** ([`d6bc689`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/d6bc689)) — cabelo do João como peruca separada, até a nuca; contorno do flow e da euforia passa por trás do pato; contorno preto da espada arrastada.
 - **0.6.25** ([`9f11c80`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/9f11c80)) — rastro da espada só na passada dos três golpes; cabelo do João em peça única, com mechas e fios.
 - **0.6.24** ([`c2582e8`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/c2582e8)) — cerejeiras na Floresta do Eco.
 - **0.6.23** ([`5a1389c`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/5a1389c)) — árvore nova, a cerejeira (sakura), com galhos à mostra e flores rosas.
