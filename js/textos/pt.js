@@ -14,14 +14,19 @@
 export default {
   lingua: 'pt-BR',
 
-  // menu inicial e tela de opções
+  // menu inicial, pausa e configurações
   menu: {
     continuar: 'Continuar',
     novo: 'Novo jogo',
     capitulos: 'Capítulos',
     como: 'Como jogar',
     opcoes: 'Opções',
-    cartas: 'Cartas',
+    pausa: 'Pausa',
+    config: 'Configurações',
+    sons: 'Sons',
+    efeitos: 'Efeitos',
+    controles: 'Controles',
+    ajuda: 'Ajuda',
     voltar: 'Voltar',
     inicial: 'Menu inicial',
     capitulos_nota: 'Todos abertos para você avaliar.',
@@ -36,13 +41,15 @@ export default {
   },
 
   opcoes: {
-    volumes: { geral: 'Volume geral', musica: 'Música', efeitos: 'Efeitos' },
-    suave: 'Modo suave (menos brilho e tremor)',
+    volumes: { geral: 'Volume geral', musica: 'Música', efeitos: 'Efeitos sonoros' },
+    suave: 'Menos brilho e tremor',
+    ligado: 'Ligado',
+    desligado: 'Desligado',
     qualidade: 'Qualidade',
     qualidades: { auto: 'Automática', alta: 'Alta', baixa: 'Baixa' },
   },
 
-  // tela Como jogar: tecla e o que ela faz
+  // telas Controles (tecla e o que ela faz) e Ajuda (texto)
   como: {
     teclas: [
       ['WASD', 'Andar em 8 direções'],
@@ -53,7 +60,7 @@ export default {
       ['F', 'Trocar entre a espada e o arco, depois do capítulo 2. A flecha pinta de escuro quem brilha, e a luz dele passa a agitar bem menos'],
       ['E', 'Subir escada, pegar, falar'],
       ['1 a 4', 'Usar as cartas'],
-      ['Esc', 'Abrir ou fechar as opções'],
+      ['Esc', 'Pausar ou voltar'],
     ],
     texto: 'O contorno de João mostra como ele está. Quanto mais <b>vermelho</b>, maior a <b>euforia</b>. Ela sobe quando João fica parado, leva golpe de som ou de luz, ou fica no meio da multidão. Andar, rolar e pular descarregam, e lugar alto ajuda. Com a euforia em zero, continue se movendo: o contorno vai ficando <b>azul</b> até entrar em <b>Flow</b>: mais velocidade por alguns segundos. Se o vermelho chegar ao limite, o corpo de João desliga por um instante. O elmo do Rei Goblin segura o som.',
   },
