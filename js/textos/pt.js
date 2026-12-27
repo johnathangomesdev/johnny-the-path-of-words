@@ -85,6 +85,7 @@ export default {
   // nomes dos lugares, com a letra do título
   lugares: {
     floresta: 'Floresta do Eco',
+    vila: 'Vila dos Goblins',
     rio: 'Rio dos Clarões',
     caminho: 'Caminho das Sombras',
     castelo: 'Castelo da Maré de Sombras',
@@ -249,9 +250,10 @@ export default {
     pergunta01: 'Use a carta para responder ao pato.',
     joao01: 'Jo... Jo... Joh... <b>Johnny.</b>',
     pato14: 'Johnny! Eu ouvi direitinho. Que nome bonito.',
-    nar16: 'O último eco ainda sacudia o penhasco. Do outro lado, uma árvore seca estalou.',
-    pato15: 'Uma ponte! Depois dela tem um riacho: pule com <kbd>Espaço</kbd>. E role com <kbd>Shift</kbd> para atravessar o som.',
-    pato15_toque: 'Uma ponte! Depois dela tem um riacho: pule. E role para atravessar o som.',
+    nar16: 'O último eco se calou. Os espinhos se abriram e, atrás deles, uma trilha entrava na mata.',
+    pato15: 'Tem um riacho ali na frente: pule com <kbd>Espaço</kbd>. E role com <kbd>Shift</kbd> para atravessar o som.',
+    pato15_toque: 'Tem um riacho ali na frente: pule. E role para atravessar o som.',
+    objetivo09: 'Entre na mata',
     objetivo07: 'Atravesse o riacho e as pedras do eco',
     dica05: 'As pedras gritam sem parar. Pule a onda ou role (<kbd>Shift</kbd>). Golpe de som sobe a euforia; andar e pular descarregam.',
     dica05_toque: 'As pedras gritam sem parar. Pule a onda ou role. Golpe de som sobe a euforia; andar e pular descarregam.',

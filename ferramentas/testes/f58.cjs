@@ -1,6 +1,6 @@
 // fotos de cenário e personagens. node f58.cjs prefixo cena,cena  (cada cena: mapa, onde fica o João, zoom, olhar)
 const {chromium}=require('playwright');const [,,pre,quais]=process.argv;const C={
-ini:['floresta',7,24.5,0],ini2:['floresta',22,20,0],fuga:['floresta',46,18.5,0],des:['floresta',88,21,0],alto:['floresta',126,19,0],camp:['floresta',146,20,0],vila:['floresta',160,23,0],vila2:['floresta',176,21,0],rei:['floresta',185,21,0],
+riacho:['vila',5,22.4,0],eco:['vila',19,24,0],clar:['floresta',77,19,0],mata:['floresta',76.5,11,0],ini:['floresta',7,24.5,0],ini2:['floresta',22,20,0],fuga:['floresta',46,18.5,0],des:['floresta',88,21,0],alto:['vila',32,19,0],camp:['vila',52,20,0],vila:['vila',66,23,0],vila2:['vila',82,21,0],rei:['vila',91,21,0],
 c1:['castelo',6,40.5,0],c2:['castelo',21,40.5,0],c3:['castelo',46,40,0],c4:['castelo',47,19,0],c5:['castelo',72,19,0],c6:['castelo',86,20,0],fam:['castelo',98.8,9,0],famz:['castelo',98.8,8,15],mes:['castelo',132,11,0],sai:['castelo',174,17,0],rio:['rio',40,30,0],cam:['caminho',60,22,0]};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:960,height:540}});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));p.on('console',m=>{if(m.type()==='error')console.log('CON',m.text().slice(0,700))});
 await p.goto('http://localhost:8134/index.html');await p.waitForFunction(()=>window.JC?.ready,null,{timeout:30000});
