@@ -111,7 +111,6 @@ export default {
   // telas das cartas e a frase final
   cartas_tela: {
     titulo: 'Cartas do João',
-    nova: 'Carta de comunicação',
     tecla: 'Tecla <kbd>{n}</kbd> ou toque na carta',
     responde: 'João responde com uma carta',
     frase: 'Chame as três pessoas e diga onde João está. Escolha 5 cartas.',
@@ -151,6 +150,7 @@ export default {
   combo: ['BOA!', 'MUITO BOM!', 'CORAGEM!', 'IMPARÁVEL!'],
   // avisos que valem em qualquer capítulo
   avisos: {
+    carta: 'O último monstro deixou cair uma carta! Chegue perto para pegar.',
     segredo: 'Detalhe que só o João viu · {n} de 9',
     segredo_coracao: ' · mais um coração!',
     travou: 'Foi estímulo demais e o corpo desligou por um instante. Ande, role e pule para descarregar a <b>euforia</b> antes que ela encha.',

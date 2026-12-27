@@ -250,6 +250,12 @@ export function desmaia(F, helm, t, armado, suja) {
   for (const [m, s] of [[M.me, 1], [M.md, -1]]) { const p = livre(s).add(V(0, -.06 * mole, 0)), no = V(p.x, p.y - .5, p.z).applyAxisAngle(V(1, 0, 0), a).add(giro.position); no.y += .34 * Math.sin(Math.PI * tomba); no.lerp(V(s * .74, .1 + .1 * quica, s > 0 ? -.98 : -.72), at(.95, QUEDA + .1)); m.position.copy(L2(no)); m.quaternion.copy(vira.quaternion); m.fecha(0); }
   if (armado) { const m = armado === 2 ? M.arco : M[suja ? 'suja' : 'esp']; if (t > .3 || queda) { m.visible = true; uAr.value = .24; solta3(m, Math.max(0, t - .3), armado === 2); if (armado === 2) cordas(0); } else { m.visible = true; if (armado === 1) { const A = arrasta(); aplica(m, A.p, A.d, A.w, A.s); uAr.value = .24; M.me.position.copy(m.position); } else { const A = arcoSolto(C); aplica(m, A.p.clone().addScaledVector(A.d.clone().normalize(), -LX(0)), A.d, A.w); cordas(0); } M.me.fecha(1); } } novo = 0;
 }
+// carta na mão: agacha para tomar impulso, estica e ergue a mão direita; a esquerda continua com a arma. fim = 0 a 1 para baixar a mão
+export function ergue(F, helm, t, fim, armado, suja) {
+  const k = lim((t - .16) / .2), sobe = (1 - (1 - k) ** 3) * (1 - vai(fim)), pre = Math.sin(Math.PI * lim(t / .22)); if (t < .3 && t > .16 && !E.erg) { chute('sq', 3.2); E.erg = 1; } if (t < .1) E.erg = 0;
+  guarda(F, helm, { al: [0, 0], bl: 2.6 * pre - 1 * sobe, cb: 1.4 * pre - 2.2 * sobe, br: 0, pt: 0 }, armado, suja); const p = M.md.position.clone(), alto = L2(V(-.24, 1.98 + .025 * Math.sin(tt * 3), .16)); p.y -= .14 * pre; M.md.position.copy(p.lerp(alto, sobe)); M.md.fecha(sobe > .6);
+}
+export const maoDireita = v => v.copy(M.md.position).add(R3.position);
 // ---------- força: puxar o tronco e arrancar a espada da pedra. t = segundos desde o começo
 // a crosta de sujeira fica por cima da espada limpa e se solta da ponta para o cabo (k = quanto ainda resta)
 for (const m of [M.suja, M.suja.children[0]]) { const g = m.geometry, n = g.attributes.position.count / 3, X = g.attributes.position, o = Array.from({ length: n }, (_, i) => i).sort((a, b) => X.getX(a * 3) + X.getX(a * 3 + 1) + X.getX(a * 3 + 2) - X.getX(b * 3) - X.getX(b * 3 + 1) - X.getX(b * 3 + 2)); g.setIndex(o.flatMap(i => [i * 3, i * 3 + 1, i * 3 + 2])); }

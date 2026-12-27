@@ -93,3 +93,5 @@ kbd{border-radius:7px;font-weight:600}.bar{border-radius:99px;box-shadow:0 0 0 3
 @media(prefers-reduced-motion:reduce){#bor,#bor span,#bor i{animation:none;transition:none}}
 
 #screen.dr{background:#08020ee6;animation:esc 1s ease-out both}#screen.dr .mn h2{font-size:max(56px,min(9vw,17vh));animation:dsc .55s .65s cubic-bezier(.2,1.2,.4,1) both}#screen.dr .mn nav{animation:apa .4s 1.05s both}@keyframes esc{from{background:#08020e00}}@keyframes dsc{from{opacity:0;transform:translateY(-.35em) scale(1.12)}}@keyframes apa{from{opacity:0}}
+
+#banner.carta{top:66%}#banner.carta span{display:block;font-size:22px;max-width:min(620px,88vw);margin:6px auto 0}#banner.carta small{font-size:18px;color:#a8ecff}.tch #banner.carta small kbd{display:none}
