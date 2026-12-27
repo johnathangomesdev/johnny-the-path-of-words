@@ -77,7 +77,7 @@ export default {
       ['E', 'Subir escada, pegar, falar'],
       ['1 a 4', 'Usar as cartas de poder'],
       ['Q', 'Abrir o livro do Johnny, onde ficam as cartas de fala'],
-      ['Esc', 'Pausar ou voltar'],
+      ['Esc ou P', 'Pausar ou voltar'],
     ],
     texto: 'O contorno de João mostra como ele está. Quanto mais <b>vermelho</b>, maior a <b>euforia</b>. Ela sobe quando João fica parado, leva golpe de som ou de luz, ou fica no meio da multidão. Andar, rolar e pular descarregam, e lugar alto ajuda. Com a euforia em zero, continue se movendo: o contorno vai ficando <b>azul</b> até entrar em <b>Flow</b>: mais velocidade por alguns segundos. Se o vermelho chegar ao limite, o corpo de João desliga por um instante. O elmo do Rei Goblin segura o som.',
   },
