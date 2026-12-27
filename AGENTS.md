@@ -15,6 +15,8 @@
 
 **Textos:** toda frase do jogo fica em `js/textos/pt.js`; o código só usa a chave (`TX.floresta.nar01`). Nunca escreva frase direto no código (só o modo treino é exceção). Para uma língua nova, copie `pt.js`, traduza e ligue em `js/textos.js`; o que faltar aparece em português. Confira com `node ferramentas/testes/textos_ok.mjs .`. O número da versão é `VERSAO`, em `js/ui.js`.
 
+**Capa do menu:** `js/capa.js` anima a pintura `img/capa.webp` com as peças de `img/capa_pecas.webp`. Trocou a pintura, refaça as peças com `ferramentas/capa` e acerte as posições no `capa.js`.
+
 **Letras:** Grenze (900) só para nomes de lugares (`lugar()` em `ui.js`); Fredoka no resto.
 
 O piso pintado (`piso` no shader `CHAO`) e `World.piso` fazem a mesma conta: mudou um, mude o outro.

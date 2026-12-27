@@ -1,5 +1,6 @@
 import * as snd from './audio.js';
 import { icon } from './fotos.js';
+import { capa } from './capa.js';
 import { G, CARDS, HOT } from './state.js';
 import { TX, com } from './textos.js'; // todo texto do jogo fica em textos/pt.js
 import { FLOW, comArco, P, has, scr, cast, press, load, NEW, saved, store, resize, setMax } from './game.js';
@@ -62,9 +63,9 @@ export function phrase() { // a frase final, montada com as cartas da jornada
 export async function gain(list) { for (const c of list) { const novo = !has(c); if (novo) G.save.cards.push(c); setMax(); if (novo && c === 'eu') P.hp = Math.min(P.max, P.hp + 1); if (!G.auto) { snd.play('carta'); const p = $('#gain'); p.hidden = false; p.innerHTML = `<div class="big show">${im(c, 120)}<b>${CARDS[c].n}</b></div><div><h3>${TX.cartas_tela.nova}</h3><p>${CARDS[c].d}</p>${HOT.includes(c) ? `<p class="k">${com(TX.cartas_tela.tecla, { n: HOT.indexOf(c) + 1 })}</p>` : ''}</div>`; vib(p); await new Promise(r => { let ok = 0; const f = () => { if (ok) return; ok = 1; p.hidden = true; r(); }; p.onclick = f; const t0 = performance.now(); dl = { t0, done: 1, next: () => { dl = null; f(); } }; p.onclick = () => dl?.next(); }); } } P.hp = P.max; store(); }
 export function fade(on, html = '') { const f = $('#fade'); f.querySelector('p').innerHTML = html; f.classList.toggle('on', !!on); return new Promise(r => setTimeout(r, G.auto ? 0 : on ? (html ? 1700 : 600) : 350)); }
 // ---------- menus ----------
-const VERSAO = '0.6.40'; const CH = ['floresta', 'rio', 'castelo'].map(m => [m, TX.lugares[m]]);
+const VERSAO = '0.6.41'; const CH = ['floresta', 'rio', 'castelo'].map(m => [m, TX.lugares[m]]);
 const preset = i => { const s = NEW(), L = [[], ['eu', 'olhar'], ['ir', 'luz', 'calma']]; s.map = CH[i][0]; for (let k = 0; k <= i; k++) s.cards.push(...L[k]); if (i > 0) { s.sword = 1; s.helm = 1; } if (i > 1) s.arco = 1; return s; };
-const scrE = $('#screen'); let cur = null; export const menuOpen = () => !!cur; const show = (n, h) => { cur = n; scrE.className = n; scrE.innerHTML = h; scrE.hidden = false; $('#capa').hidden = !!G.inGame || n === 'fim'; }; export const hide = () => { cur = null; scrE.hidden = $('#capa').hidden = true; };
+const scrE = $('#screen'); let cur = null; export const menuOpen = () => !!cur; const show = (n, h) => { cur = n; scrE.className = n; scrE.innerHTML = h; scrE.hidden = false; G.capa = !($('#capa').hidden = !!G.inGame || n === 'fim'); capa(G.capa, () => G.soft); }; export const hide = () => { cur = null; scrE.hidden = $('#capa').hidden = true; G.capa = 0; capa(0); };
 const BOR = '<div id="bor"><span><i></i><i></i></span></div>', pilha = [], ult = {}; // telas abertas uma sobre a outra, e a opção em que cada uma estava
 export function menu() { const s = saved(); hudE.hidden = true; G.paused = 1; pilha.length = 0; show('menu', `<div class="ttl"><h1><img src="img/logo.webp" width="1200" height="513" alt="Johnny: The Path of Words"></h1></div><nav>${s ? `<button class="op" data-m="cont">${TX.menu.continuar}</button>` : ''}<button class="op" data-m="new">${TX.menu.novo}</button><button class="op" data-m="chap">${TX.menu.capitulos}</button><button class="op" data-m="ajuda">${TX.menu.como}</button><button class="op" data-m="config">${TX.menu.opcoes}</button>${window.JC_DEV ? `<button class="op" data-m="tre">${TX.menu.treino}</button>` : ''}${BOR}</nav><small>${com(TX.menu.versao, { n: VERSAO })}${window.JC_DEV ? TX.menu.versao_dev : TX.menu.versao_teste}</small>`); volta(); }
 // opção escolhida em qualquer menu: a borboleta voa até ela (mouse, setas ou W e S; Enter confirma)
