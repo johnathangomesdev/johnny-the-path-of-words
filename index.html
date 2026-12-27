@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Johnny: The Path of Words</title>
-<meta name="claude:search" content="Jogo de ação e aventura em 3D visto de cima, em português. João Carlos, um menino que não fala, atravessa floresta, rio e castelo com uma espada gigante, um pato de chapéu e cartas de comunicação que viram poderes. Tem quatro capítulos, chefes, segredos, dash, pulo, rolamento e escadas.">
+<meta name="claude:search" content="Jogo de ação e aventura em 3D visto de cima, em português. João Carlos, um menino que não fala, atravessa floresta, rio e castelo com uma espada gigante, um pato de chapéu e cartas de comunicação que viram poderes. Tem quatro capítulos, chefes, segredos, pulo, rolamento e escadas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><link rel="stylesheet" href="style.css"></head><body>
 <canvas id="c"></canvas><div id="world"></div>
 <div id="hud" hidden><div id="st"><div id="face" class="wood"></div><div><div class="nm">João Carlos</div><div id="hp" class="bar"><b></b><span></span></div><div id="calm" class="bar"><b></b><i id="flw"></i><span>Euforia</span></div><div id="high" hidden>Lugar calmo</div></div></div>
 <div id="tr"><div><div id="place"></div><div id="sub"></div><div id="obj"></div><small>Detalhes <span id="sec"></span></small></div><div id="mw"><canvas id="mini" width="150" height="150"></canvas></div><button id="bp" aria-label="Pausar"></button></div>
 <div id="boss" hidden><span></span><div class="bar"><b></b></div></div><div id="combo" hidden><b></b><span>golpes</span><em></em><div><i></i></div></div><div id="moves"></div><div id="cards"></div><div id="tip" hidden><span></span></div></div>
 <div id="prompt" hidden><kbd>E</kbd><span></span></div><div id="banner" hidden></div><div id="cast" hidden></div>
-<div id="touch"><button data-t="atk" aria-label="Atacar"></button><button data-t="jump" aria-label="Pular"></button><button data-t="dash" aria-label="Dash"></button><button data-t="roll" aria-label="Rolar"></button><button data-t="bow" aria-label="Arco" hidden></button><button data-t="use" id="tuse" aria-label="Usar"></button></div><div id="stick"><i></i></div>
+<div id="touch"><button data-t="atk" aria-label="Atacar"></button><button data-t="jump" aria-label="Pular"></button><button data-t="roll" aria-label="Rolar"></button><button data-t="bow" aria-label="Arco" hidden></button><button data-t="use" id="tuse" aria-label="Usar"></button></div><div id="stick"><i></i></div>
 <div id="dlg" hidden><div id="dp"></div><div><div id="dn"></div><div id="dt"></div></div></div><div id="pick" hidden></div><div id="gain" hidden></div><div id="screen" hidden></div><div id="fade"><p></p></div>
 <div id="load">Abrindo a floresta…</div><div id="nogl" hidden>Este jogo precisa de WebGL 2. Tente em outro navegador ou ligue a aceleração gráfica.</div>
 <script>window.JC_DEV = 1;</script>

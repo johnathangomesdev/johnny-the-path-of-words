@@ -15,7 +15,6 @@ const SIMB = {
   ajuda: () => [[bola(.33, 0, -.08, 0, 1, .95, .55, 22), PL], ...dedos(4, -.24, .25, .16, .088, 2.1), [bola(.095, .36, -.02, 0, 1.6, .9, 1, 14).rotateZ(.5).translate(.02, -.16, 0), PL], [tubo(.27, .27, .16, 22).scale(1, 1, .6).translate(0, -.44, 0), '#3f82cc']],
   onde: () => [[curva([[-.24, .2], [-.18, .4], [.02, .48], [.24, .38], [.26, .16], [.06, .0], [.0, -.18]], .09, 60), '#ffd23f'], [bola(.09, -.24, .2, 0), '#ffd23f'], [bola(.09, 0, -.18, 0), '#ffd23f'], [bola(.115, 0, -.43, 0), '#ffe890']],
   aqui: () => [[bola(.3, 0, .2, 0, 1, 1, .8, 24), '#f0484a'], [ponta(.265, .56, 0, -.16, Math.PI), '#d8343c'], [bola(.115, 0, .22, .17, 1, 1, .7, 16), '#ffffff', 0], [new T.TorusGeometry(.3, .045, 8, 30).rotateX(Math.PI / 2 - .35).translate(0, -.4, 0), '#e0a030']],
-  dash: () => [[pol(seta.map(([x, y]) => [x * .85 + .1, y])), '#7fc8f8'], ...[[-.52, .24, .3], [-.56, -.02, .2], [-.52, -.26, .3]].map(([x, y, w]) => [rr(x - .02, y - .04, w, .07, .03, .1), '#2f78cc'])],
   rolar: () => [[new T.TorusGeometry(.32, .095, 12, 36, 4.6).rotateZ(-.9), '#93d04c'], [ponta(.23, .34, -.18, -.35, -.05 - Math.PI / 2 + .6), '#b8ec78']],
   pular: () => [[pol(seta.map(([x, y]) => [y * .95, x * .8 + .14])), (x, y) => y > .25 ? '#ffe88a' : '#ffd23f'], [rr(-.4, -.52, .8, .1, .05, .2), '#a9b4c8']],
   usar: () => [[bola(.3, .03, -.14, 0, 1, .85, .6, 20), PL], [bola(.092, -.12, .24, 0, 1, 2.7, 1, 16), PL], ...[.06, .21, .33].map((x, i) => [bola(.1, x, .04 - i * .05, .04, .95, 1.25, 1.1, 14), PL]), [bola(.09, -.28, -.08, .02, .95, 1.7, 1, 14).rotateZ(.25), PL], [tubo(.25, .25, .15, 22).scale(1, 1, .6).translate(.03, -.44, 0), '#d83a3a']],
@@ -37,7 +36,7 @@ const mon = (k, y, t) => { const S = M3.cria(k); for (let i = 0; i < 20; i++) M3
 const fam = (q, y, t) => { const p = F3.pessoa(q); for (let i = 0; i < 6; i++) p.anima(.01, { x: 0, y: 0, z: 0, ang: Math.PI / 2, an: 'parado' }); p.mr.map.offset.x = 0; return [solta(p.o), 0, y, t, .3, () => p.tira()]; };
 FOTO.eu = FOTO.joao;
 const NADA = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', url = {}; export const icon = n => url[n] || NADA;
-export const NOMES = [...new Set(['eu', 'joaoelmo', 'rolar', 'pular', 'pausa', 'arco', 'espada', 'dash', ...Object.keys(SIMB), ...Object.keys(FOTO), ...Object.keys(ITENS)])];
+export const NOMES = [...new Set(['eu', 'joaoelmo', 'rolar', 'pular', 'pausa', 'arco', 'espada', ...Object.keys(SIMB), ...Object.keys(FOTO), ...Object.keys(ITENS)])];
 const troca = n => { for (const i of document.querySelectorAll(`img[data-ic="${n}"]`)) i.src = url[n]; };
 export function fotografa(R) {
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(16, 1, 1, 40), sol = new T.DirectionalLight('#ffffff', 2.9), rt = new T.WebGLRenderTarget(SS, SS, { type: T.HalfFloatType }), buf = new Uint16Array(SS * SS * 4), G = new Uint8ClampedArray(4097); sol.position.set(-3, 6, 6); sc.add(sol, new T.HemisphereLight('#e4ecff', '#8a7a90', 1.7)); for (let i = 0; i <= 4096; i++) G[i] = 255 * (i / 4096) ** (1 / 2.2);

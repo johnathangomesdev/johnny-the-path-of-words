@@ -30,11 +30,14 @@ const G = {
   flow: ['flow', 0, 1], semflow: ['semflow', 0, 1], ritmo: ['ritmo', 0, 1], cerco: ['cerco', .02, 1], kill: ['kill', .07, 3], tremor: ['tremor', .05, 2], luzchg: ['luzchg', .04, 2], feixe: ['feixe', .05, 2],
   sombra: ['sombra', .06, 2], orbe: ['orbe', .06, 3], item: ['item', 0, 1], segredo: ['segredo', 0, 1], cura: ['cura', 0, 1], splash: ['splash', .05, 2], porta: ['porta', .03, 1], nao: ['nao', 0, 1], ui: ['ui', .03, 2],
 };
+// Voz de dor de cada criatura (som/dor_*.mp3); o 7º valor é o intervalo mínimo, para golpes seguidos não virarem gritaria.
+for (const k of ['gob', 'sling', 'drum', 'claro', 'vaga', 'vsom', 'sil', 'conj']) G['dor_' + k] = ['dor_' + k, .08, 2, 1, 1, 0, .16];
+for (const k of ['king', 'colosso', 'mago', 'mestre']) G['dor_' + k] = ['dor_' + k, .05, 2, 1, 1, 0, .6];
 const buf = {}, vivos = {}, ult = {}; let seco;
 function carrega() { for (const a of new Set(Object.values(G).map(g => g[0]))) fetch(`som/${a}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { buf[a] = b; }).catch(() => { }); }
 export const play = n => {
   if (!on || ac.state !== 'running') return; const g = G[n], b = g && buf[g[0]]; if (!b) { S[n]?.(); return; }
-  const T = ac.currentTime; if (T - (ult[n] ?? -1) < .04 || (g[2] > 1 && (vivos[n] || 0) >= g[2])) return; ult[n] = T; vivos[n] = (vivos[n] || 0) + 1;
+  const T = ac.currentTime; if (T - (ult[n] ?? -1) < (g[6] || .04) || (g[2] > 1 && (vivos[n] || 0) >= g[2])) return; ult[n] = T; vivos[n] = (vivos[n] || 0) + 1;
   const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = (g[3] || 1) * (1 + (Math.random() * 2 - 1) * g[1]); s.onended = () => { vivos[n]--; };
   const v = ac.createGain(); v.gain.value = g[4] || 1; s.connect(v); v.connect(n === 'trava' ? seco : fx); s.start(); if (g[5]) { v.gain.setValueAtTime(g[4], T + g[5] * .4); v.gain.linearRampToValueAtTime(0, T + g[5]); s.stop(T + g[5] + .01); } // o travamento abafa tudo: o som dele passa por fora do filtro
 };
