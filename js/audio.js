@@ -34,6 +34,7 @@ Object.assign(G, { quebraV: ['quebra_vaso', .07, 2], quebraM: ['quebra_caixa', .
 // Voz de dor de cada criatura (som/dor_*.mp3); o 7º valor é o intervalo mínimo, para golpes seguidos não virarem gritaria.
 for (const k of ['gob', 'sling', 'drum', 'claro', 'vaga', 'vsom', 'sil', 'conj']) G['dor_' + k] = ['dor_' + k, .08, 2, 1, 1, 0, .16];
 for (const k of ['king', 'colosso', 'mago', 'mestre']) G['dor_' + k] = ['dor_' + k, .05, 2, 1, 1, 0, .6];
+for (const k of ['gob', 'sling', 'drum']) G['dor_' + k + 's'] = ['dor_' + k, .06, 2, .8, 1, 0, .16]; G.dor_magof = ['dor_mago', .04, 2, .86, 1, 0, .6]; G.pedra = ['tremor', .12, 3, 1.5, .5, .5]; // as sombras gritam mais grave
 const buf = {}, vivos = {}, ult = {}; let seco;
 function carrega() { for (const a of new Set(Object.values(G).map(g => g[0]))) fetch(`som/${a}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { buf[a] = b; }).catch(() => { }); }
 // eco: repetição mais fraca, mais grave e mais abafada do mesmo som. v = volume, r = velocidade, f = corte dos agudos
@@ -46,15 +47,15 @@ export const play = (n, eco) => {
 // música: frases curtas em escala pentatônica, um clima por capítulo
 let next = 0, step = 0, mood = 'floresta', fight = 0; export const setMood = (m, f) => { mood = m; fight = f; escolhe(); };
 // ---------- trilha gravada (som/mus_*.mp3): toca do começo e depois repete o trecho [início, fim] em s; o fim já vem fundido com o que antecede o início, então a volta não tem corte.
-const TRI = {menu: [31.83456, 69.7241], floresta: [1.53252, 48.48522], rio: [1.99692, 43.98603], castelo: [7.8019, 59.26395], king: [10.63474, 54.26839], colosso: [6.26939, 46.30152], mago: [12.91029, 54.69998], mestre: [19.11002, 59.11002]};
+const TRI = {fuga: [14.51247, 52.8956], menu: [31.83456, 69.7241], floresta: [1.53252, 48.48522], rio: [1.99692, 43.98603], castelo: [7.8019, 59.26395], king: [10.63474, 54.26839], colosso: [6.26939, 46.30152], mago: [12.91029, 54.69998], mestre: [19.11002, 59.11002]};
 let fundo, chef = null, tema = '', atual = null, livre = 0; const mb = {}, falhou = {};
 const busca = n => mb[n] ??= fetch(`som/mus_${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(() => { falhou[n] = 1; delete mb[n]; return null; });
-export const chefe = k => { k = TRI[k] ? k : null; if (k !== chef) { chef = k; escolhe(); } };
+export const chefe = k => { if (k === 'magof') k = 'mago'; k = TRI[k] ? k : null; if (k !== chef) { chef = k; escolhe(); } };
 export const aquece = l => { if (on) l.forEach(n => TRI[n] && busca(n)); }; // deixa pronta a música que vem a seguir
 function escolhe() {
-  if (!on) return; const n = chef || (TRI[mood] ? mood : 'menu'); if (n === tema) return; tema = n; solta(chef ? .5 : 1.4); if (falhou[n]) return;
+  if (!on) return; const n = chef || (TRI[mood] ? mood : mood === 'caminho' ? 'castelo' : 'menu'), ja = chef || n === 'fuga' /* chefe e perseguição entram depressa */; if (n === tema) return; tema = n; solta(ja ? .5 : 1.4); if (falhou[n]) return;
   busca(n).then(b => {
-    if (!b || tema !== n || atual) return; const s = ac.createBufferSource(), g = ac.createGain(), T = ac.currentTime; s.buffer = b; s.loop = true; [s.loopStart, s.loopEnd] = TRI[n]; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(1, T + (chef ? .25 : 1.6)); s.connect(g); g.connect(fundo); s.start(T, n === 'menu' ? .7 : 0); atual = { s, g };
+    if (!b || tema !== n || atual) return; const s = ac.createBufferSource(), g = ac.createGain(), T = ac.currentTime; s.buffer = b; s.loop = true; [s.loopStart, s.loopEnd] = TRI[n]; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(1, T + (ja ? .25 : 1.6)); s.connect(g); g.connect(fundo); s.start(T, n === 'menu' ? .7 : 0); atual = { s, g };
     for (const k in mb) if (k !== n && k !== 'menu' && k !== mood && !guarda.includes(k)) delete mb[k]; // música parada não fica ocupando memória
   });
 }
