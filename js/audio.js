@@ -36,11 +36,12 @@ for (const k of ['gob', 'sling', 'drum', 'claro', 'vaga', 'vsom', 'sil', 'conj']
 for (const k of ['king', 'colosso', 'mago', 'mestre']) G['dor_' + k] = ['dor_' + k, .05, 2, 1, 1, 0, .6];
 const buf = {}, vivos = {}, ult = {}; let seco;
 function carrega() { for (const a of new Set(Object.values(G).map(g => g[0]))) fetch(`som/${a}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { buf[a] = b; }).catch(() => { }); }
-export const play = n => {
-  if (!on || ac.state !== 'running') return; const g = G[n], b = g && buf[g[0]]; if (!b) { S[n]?.(); return; }
-  const T = ac.currentTime; if (T - (ult[n] ?? -1) < (g[6] || .04) || (g[2] > 1 && (vivos[n] || 0) >= g[2])) return; ult[n] = T; vivos[n] = (vivos[n] || 0) + 1;
-  const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = (g[3] || 1) * (1 + (Math.random() * 2 - 1) * g[1]); s.onended = () => { vivos[n]--; };
-  const v = ac.createGain(); v.gain.value = g[4] || 1; s.connect(v); v.connect(n === 'trava' ? seco : fx); s.start(); if (g[5]) { v.gain.setValueAtTime(g[4], T + g[5] * .4); v.gain.linearRampToValueAtTime(0, T + g[5]); s.stop(T + g[5] + .01); } // o travamento abafa tudo: o som dele passa por fora do filtro
+// eco: repetição mais fraca, mais grave e mais abafada do mesmo som. v = volume, r = velocidade, f = corte dos agudos
+export const play = (n, eco) => {
+  if (!on || ac.state !== 'running') return; const g = G[n], b = g && buf[g[0]]; if (!b) { if (!eco) S[n]?.(); return; } const k = eco ? n + '~' : n, lim = eco ? 6 : g[2];
+  const T = ac.currentTime; if (T - (ult[k] ?? -1) < (g[6] || .04) || (g[2] > 1 && (vivos[k] || 0) >= lim)) return; ult[k] = T; vivos[k] = (vivos[k] || 0) + 1;
+  const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = (g[3] || 1) * (eco?.r || 1) * (1 + (Math.random() * 2 - 1) * g[1]); s.onended = () => { vivos[k]--; };
+  const v = ac.createGain(); v.gain.value = (g[4] || 1) * (eco?.v ?? 1); if (eco) { const q = ac.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = eco.f || 900; s.connect(q); q.connect(v); } else s.connect(v); v.connect(n === 'trava' ? seco : fx); s.start(); if (g[5]) { v.gain.setValueAtTime(g[4], T + g[5] * .4); v.gain.linearRampToValueAtTime(0, T + g[5]); s.stop(T + g[5] + .01); } // o travamento abafa tudo: o som dele passa por fora do filtro
 };
 // música: frases curtas em escala pentatônica, um clima por capítulo
 let next = 0, step = 0, mood = 'floresta', fight = 0; export const setMood = (m, f) => { mood = m; fight = f; escolhe(); };

@@ -3,7 +3,8 @@
 Toda versão nova: mude `VERSAO` em `js/ui.js`, acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.42** — corrige o menu inicial, que ficava parado na página do artifact.
+- **0.6.43** — novo começo: fuga dos goblins, tronco para puxar, tronco para passar rolando, penhasco e espada arrancada da pedra; ataque dos goblins com eco; território deles de terra com bandeiras; olhos do mago; manta sem grama.
+- **0.6.42** ([`72409eb`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/72409eb)) — corrige o menu inicial, que ficava parado na página do artifact.
 - **0.6.41** ([`3371f1a`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/3371f1a)) — menu inicial com vida: João e pato respiram, borboleta e pássaros voam e o castelo das sombras brilha.
 - **0.6.40** ([`9925817`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/9925817)) — corações de vida menores.
 - **0.6.39** ([`25abd45`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/25abd45)) — faixa branca dos lugares mais transparente: some nos cantos e fica mais forte atrás da letra.
