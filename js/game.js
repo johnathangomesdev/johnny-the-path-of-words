@@ -1,5 +1,6 @@
 import * as T from './three.min.js';
 import * as A from './art.js';
+import * as J from './joao.js';
 import * as snd from './audio.js';
 import { World, PIT, K, tex, uPl, MAT, n2 } from './world.js';
 import * as ui from './ui.js';
@@ -57,11 +58,15 @@ const decal = (c, x, y, z, s, rot, life, o = {}) => { const m = flat(c, o.col, o
 const tele = (e, r, life, col = '#ff5a4a') => decal(disc, e.x, e.y + .04, e.z, r * 2, 0, life, { col, op: .75, follow: e, fy: .04 });
 export const shake = v => { G.shake = Math.max(G.shake, G.soft ? v * .25 : v); };
 // ---------- João ----------
-const FR = [A.joaoFrames(0), A.joaoFrames(1)], DF = A.duckFrames(), DB = A.duckBow(), FF = A.flyFrames();
+const DF = A.duckFrames(), DB = A.duckBow(), FF = A.flyFrames();
 export const P = G.P = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, f: 0, hp: 100, max: 100, calm: 100, st: 'idle', t: 0, inv: 0, wt: 0, cdD: 0, cdR: 0, air: 0, n: 0, over: 0, cds: {}, see: 0, safe: [0, 0, 0], ghost: 0 };
-P.legs = new Spr(FR[0].S.legs[0], { bias: .7 }); P.torso = new Spr(FR[0].S.torso, { bias: .715 }); P.cover = new Spr(FR[0].S.cover, { bias: .745, shadow: 0 }); P.head = new Spr(FR[0].S.head, { bias: .76 }); P.hand = new Spr(A.joaoHand(), { bias: .775, shadow: 0 }); P.body = [P.legs, P.torso, P.cover, P.head, P.hand]; P.sw = new Spr(A.sword(0), { bias: .8 }); P.sh = flat(blob); P.sh.material.opacity = .35; P.sw.o.visible = false;
+// João em 5 camadas. O que passa na frente dele também desce pelo chão: a profundidade acompanha o terreno abaixo dos pés
+P.cam = { rastroT: new Spr(J.CAM.rastroT, { lit: 0, shadow: 0, bias: .48 }), tras: new Spr(J.CAM.tras, { bias: .5 }), corpo: new Spr(J.CAM.corpo, { bias: .7 }), rastroF: new Spr(J.CAM.rastroF, { lit: 0, shadow: 0, bias: .9 }), frente: new Spr(J.CAM.frente, { bias: .8 }) };
+const G3 = PG.clone(); { const pe = 70 / 172; G3.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, pe, 0, 1, pe, 0, 0, 1, 0, 1, 1, 0], 3)); G3.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 0, pe, 1, pe, 0, 1, 1, 1], 2)); G3.setAttribute('normal', new T.Float32BufferAttribute(Array(6).fill([-.2, .8, .56]).flat(), 3)); G3.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4]); }
+for (const k of ['rastroF', 'frente', 'corpo']) { const s = P.cam[k], m = s.m, f0 = m.onBeforeCompile; s.o.geometry = G3; m.onBeforeCompile = (q, r) => { f0.call(m, q, r); q.vertexShader = q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif(uv.y<.01){vec4 pj=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+9.2,1.);gl_Position.z=pj.z/pj.w*gl_Position.w;}'); }; m.customProgramCacheKey = () => 'joao' + k; }
+P.sh = flat(blob); P.sh.material.opacity = .35;
 const duck = G.duck = { x: 0, y: 0, z: 0, on: 0, wt: 0, flip: 0, spr: new Spr(DF[0], { bias: .6 }), atk: null, hold: 0 }, fly = G.fly = { x: 0, y: 2, z: 0, on: 0, at: null, spr: new Spr(FF[0], { lit: 0, bias: .8, shadow: 0, s: 1.15 }) };
-const OCT = ['E', 'SE', 'S', 'SE', 'E', 'NE', 'N', 'NE'], FL = [0, 0, 0, 1, 1, 1, 0, 0]; const oct = a => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+const oct = J.oct;
 // ---------- entrada ----------
 const key = {}, buf = {}; G.stick = [0, 0]; export const press = a => { buf[a] = G.t2 + .2; if (ui.advance(a)) buf[a] = 0; };
 const MAPK = { KeyJ: 'atk', KeyX: 'atk', Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyK: 'roll', KeyC: 'roll', KeyE: 'use', Enter: 'use', Digit1: 'c0', Digit2: 'c1', Digit3: 'c2', Digit4: 'c3', KeyP: 'pause', Escape: 'pause' }; G.t2 = 0;
@@ -75,21 +80,34 @@ export function hurt(d, calm = 0, kind = '', from) {
   if (P.inv > 0 || G.cut || G.dead || ['dash', 'roll', 'climb'].includes(P.st)) return false; if (kind === 'som' && G.save.helm) { d *= .45; calm *= .35; }
   P.hp -= d; P.calm = Math.max(0, P.calm - calm); P.inv = .85; G.combo = 0; shake(.28); snd.play('hurt'); if (from) { const a = Math.atan2(P.z - from.z, P.x - from.x); P.kx = Math.cos(a) * 6; P.kz = Math.sin(a) * 6; } P.flash = .15; if (kind === 'luz') G.flash = G.soft ? .15 : .55; ui.dmg(P.x, P.y + 1.9, P.z, Math.round(d), 'me'); if (P.hp <= 0) faint(); return true;
 }
-async function faint() { G.dead = 1; G.stat.falls++; P.hp = 0; P.sw.o.visible = false; await ui.fade(1, 'João respira fundo.<br>A borboleta o leva de volta a um lugar tranquilo.'); resetFight(); P.hp = P.max; P.calm = 100; const s = G.check; place(s[0], s[1]); P.st = 'idle'; G.dead = 0; await ui.fade(0); }
+async function faint() { G.dead = 1; G.stat.falls++; P.hp = 0; await ui.fade(1, 'João respira fundo.<br>A borboleta o leva de volta a um lugar tranquilo.'); resetFight(); P.hp = P.max; P.calm = 100; const s = G.check; place(s[0], s[1]); P.st = 'idle'; G.dead = 0; await ui.fade(0); }
 function resetFight() { for (const e of [...G.en]) rmE(e); clearShots(); for (const c of G.encs) if (c.on && !c.done) { c.on = 0; c.i = 0; c.gates?.forEach(g => g.open(1)); c.reset?.(); } G.bossE = null; ui.boss(null); snd.setMood(G.map.d.theme, 0); }
 const clearShots = () => { for (const l of ['waves', 'beams', 'proj']) { G[l].forEach(o => { o.m?.removeFromParent(); o.p?.rm(); o.m2?.removeFromParent(); }); G[l].length = 0; } };
 export function place(x, z) { P.x = x; P.z = z; P.y = G.w.H(x, z); P.vy = P.vx = P.vz = 0; P.kx = P.kz = 0; P.safe = [x, P.y, z]; P.air = 0; duck.x = x - 1; duck.z = z + .5; duck.y = P.y; camT.set(x, P.y, z); }
 function hitE(e, d, a, big) {
   if (e.dead || e.immune) return; let k = P.see > 0 ? 1.5 : 1; if (e.def.armor && e.hot) k *= .5; d = Math.round(d * k * rand(.92, 1.08)); e.hp -= d; e.flash = .13; e.seen = 1; const kb = (big ? 9 : 5) / (e.def.mass || 1); e.kx = Math.cos(a) * kb; e.kz = Math.sin(a) * kb; if (!e.def.boss) e.stun = Math.max(e.stun, big ? .45 : .22);
-  G.combo++; G.comboT = 2.2; G.stat.hits++; G.hold = big ? .07 : .035; shake(big ? .22 : .09); snd.play('hit'); const hy = e.y + (e.def.fly || 0) + e.h * .45; fx('burst', e.x - Math.cos(a) * .3, hy, e.z, { life: .13, s: big ? .8 : .5, top: 7, op: 1 }); spark(e.x, hy, e.z, big ? 6 : 3); ui.dmg(e.x, e.y + (e.def.fly || 0) + e.h + .3, e.z, d, big ? 'crit' : k > 1 ? 'see' : ''); if (e.hp <= 0) killE(e);
+  G.combo++; G.comboT = 3.2; G.stat.hits++; G.hold = big ? .07 : .035; shake(big ? .22 : .09); snd.play('hit'); const hy = e.y + (e.def.fly || 0) + e.h * .45; fx('burst', e.x - Math.cos(a) * .3, hy, e.z, { life: .13, s: big ? .8 : .5, top: 7, op: 1 }); spark(e.x, hy, e.z, big ? 6 : 3); ui.dmg(e.x, e.y + (e.def.fly || 0) + e.h + .3, e.z, d, big ? 'crit' : k > 1 ? 'see' : ''); if (e.hp <= 0) killE(e);
 }
 function killE(e) { if (e.dead) return; if (e.onDeath && e.onDeath(e)) return; e.dead = 1; snd.play('kill'); for (let i = 0; i < (e.def.boss ? 14 : 4); i++) fx(e.def.dark ? 'dark' : 'puff', e.x + rand(-.5, .5) * e.r * 2, e.y + rand(.2, e.h), e.z, { life: rand(.35, .7), vy: rand(.5, 2), s: rand(.6, 1.2), grow: .8, op: .85 }); if (e.def.boss) { shake(.5); G.hold = .25; } if (Math.random() < .22 && !e.def.boss) G.drops.push({ p: new Spr(fxT.heart, { s: 1.1 }), x: e.x, y: e.y, z: e.z, t: 0 }); rmE(e); }
 const rmE = e => { e.p.rm(); e.sh.removeFromParent(); e.dead = 1; const i = G.en.indexOf(e); if (i >= 0) G.en.splice(i, 1); if (G.bossE === e) { G.bossE = null; ui.boss(null); } };
-function slash(n) { // golpe amplo: acerta todos na frente
-  const R0 = [2.9, 2.9, 3.35][n], full = n === 2, y = P.y; decal(full ? cut2 : cut1, P.x, y + .55, P.z, full ? 7 : 6.1, -P.f, full ? .26 : .19, { flip: n === 1, op: 1, follow: P, fy: .55, spin: full ? -5 : 0 }); snd.play(full ? 'swing3' : 'swing');
-  for (const e of [...G.en]) { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz) - e.r; if (d > R0 || Math.abs(e.y - y) > 1.7) continue; const a = Math.atan2(dz, dx); let q = Math.abs(((a - P.f + Math.PI * 3) % TAU) - Math.PI); if (!full && q > 1.55 && d > .4) continue; hitE(e, [11, 13, 22][n], a, full); }
+// o que cada golpe acerta: os dois cortes varrem a frente; o terceiro esmaga a linha da lâmina
+function slash(n) {
+  const y = P.y, R0 = [3.2, 3.2, 3.7][n], fim = n === 2, [tx, tz] = J.ponta(P.f, J.BATE[2], 30); let ok = 0;
+  for (const e of [...G.en]) { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz) - e.r; if (d > R0 || Math.abs(e.y - y) > 1.7) continue; const a = Math.atan2(dz, dx), q = Math.abs(((a - P.f + Math.PI * 3) % TAU) - Math.PI); if (fim ? q > .7 && d > .5 && Math.hypot(dx - tx, dz - tz) - e.r > 1.3 : q > 1.7 && d > .4) continue; hitE(e, [38, 44, 100][n], a, fim); ok = 1; }
   for (const p of [...G.proj]) if (Math.hypot(p.x - P.x, p.z - P.z) < R0) { p.t = 99; spark(p.x, p.y, p.z, 3); }
+  if (ok && !fim) G.hold = .06;
+  if (fim) { G.hold = Math.max(G.hold, .07); const gx = P.x + tx, gz = P.z + tz, gy = G.w.H(gx, gz); shake(.42); snd.play('tremor'); if (Math.abs(gy - y) < .7) { decal(racha, gx, gy + .04, gz, 2.6, 0, 1.7, { op: .7 }); poeira(gx, gy, gz, 12, 4.2); } }
 }
+const racha = (() => { const c = A.cv(42, 42); for (let i = 0; i < 7; i++) { const q = i * .9 + .4, L = 11 + 4 * (i % 3); let x = 21, y = 21; for (let s = 0; s < L; s++) { const w = q + .5 * Math.sin(s * .9 + i); x += Math.cos(w); y += Math.sin(w); c.g.fillStyle = s < L * .6 ? '#1e0427' : 'rgba(30,4,39,.6)'; c.g.fillRect(Math.floor(x), Math.floor(y), 1, 1); } } return c; })();
+function poeira(x, y, z, n, v) { for (let i = 0; i < n; i++) { const a = i / n * TAU + .4, k = v * (1 + .25 * (i % 3)); fx('puff', x, y + .1, z, { vx: Math.cos(a) * k, vz: Math.sin(a) * k, vy: .5 + (i % 3) * .4, life: .28 + v * .05, s: .4 + v * .08, op: .85 }); } }
+const suor = A.frame(A.art(['B', 'W'], { B: '#8fd0f6', W: '#ffffff' }));
+// o que acontece no caminho do combo: [tique, tipo, força]
+const EVT = [[8, 'bate', 1.6], [18, 'suor'], [20, 'arrasta', .8], [30, 'arrasta', 1.4], [34, 'corta', 'swing'], [50, 'pe', 1.2], [57, 'bate', 1.6], [66, 'suor'], [66, 'arrasta', .8], [76, 'arrasta', 1.4], [79, 'corta', 'swing'], [95, 'pe', 1.2], [102, 'bate', 1.6], [110, 'arrasta', .8], [112, 'suor'], [136, 'suor'], [146, 'pe', 1.2], [158, 'corta', 'swing3'], [181, 'pe', .9], [202, 'suor'], [204, 'arrasta', .8], [217, 'suor'], [219, 'arrasta', 1.4], [222, 'corta', 'roll']];
+function eventos(a, b) { for (const [t, k, v] of EVT) if (t > a && t <= b) {
+  if (k === 'corta') snd.play(v); else if (k === 'suor') for (const s of [-1, 1]) fx(suor, P.x + s * .38, P.y + 1.7, P.z, { vx: s * 1.6, vy: 2.4, g: 12, life: .3, op: 1, bias: 1 });
+  else { const [x, z] = k === 'pe' ? [0, 0] : J.ponta(P.f, t), X = P.x + x, Z = P.z + z, y = G.w.H(X, Z); if (Math.abs(y - P.y) > .7) continue; poeira(X, y, Z, k === 'bate' ? 5 : 3, v); if (k === 'bate') { snd.play('finca'); shake(.12); } else if (k === 'arrasta') snd.play('arrasta'); } } }
+// vira para o inimigo mais perto na frente
+function mira() { let b = null, bd = 4.6; for (const e of G.en) { const d = Math.hypot(e.x - P.x, e.z - P.z) - e.r, q = Math.abs(((Math.atan2(e.z - P.z, e.x - P.x) - P.f + Math.PI * 3) % TAU) - Math.PI); if (d < bd && q < 1.2 && Math.abs(e.y - P.y) < 1.7) { bd = d; b = e; } } if (b) P.f = Math.atan2(b.z - P.z, b.x - P.x); }
 function shock(x, y, z, r, d) { decal(disc, x, y + .05, z, r * 2, 0, .3, { col: '#9fe0ff', op: .8, gr: .5 }); snd.play('tremor'); shake(.3); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; fx('puff', x + Math.cos(a), y + .2, z + Math.sin(a), { vx: Math.cos(a) * 4, vz: Math.sin(a) * 4, life: .35, s: .7, op: .8 }); } for (const e of [...G.en]) if (Math.hypot(e.x - x, e.z - z) < r + e.r && Math.abs(e.y - y) < 1.5) hitE(e, d, Math.atan2(e.z - z, e.x - x), 1); }
 // ---------- cartas ----------
 export function cast(i) {
@@ -116,36 +134,41 @@ function stepP(dt) {
     if (take('dash') && P.cdD <= 0 && P.st !== 'dash') { if (mv) P.f = ma; P.st = 'dash'; P.t = 0; P.cdD = has('ir') ? .42 : .85; P.vy = Math.max(P.vy, 0); snd.play('dash'); for (let i = 0; i < 3; i++) fx('blue', P.x, P.y + .2, P.z, { vx: -Math.cos(P.f) * rand(1, 3), vz: -Math.sin(P.f) * rand(1, 3), life: .35, s: .7 }); }
     else if (take('roll') && P.cdR <= 0 && !P.air) { if (mv) P.f = ma; P.st = 'roll'; P.t = 0; P.cdR = .62; snd.play('roll'); }
     else if (take('jump') && P.air < .1 && !['roll'].includes(P.st)) { P.vy = 7.4; P.air = 1; P.jt = 0; P.st = 'idle'; snd.play('jump'); fx('puff', P.x, P.y + .1, P.z, { life: .3, s: .7 }); }
-    if (S.sword && (buf.atk > G.t2)) { if (P.air >= .1 && P.st !== 'plunge' && P.y > w.H(P.x, P.z) + .25) { take('atk'); P.st = 'plunge'; P.vy = 3; P.t = 0; } else if ((P.st === 'idle' || (P.st === 'dash' && P.t > .08) || (P.st === 'atk' && P.t > P.dur * .72))) {
-      take('atk'); const dashA = P.st === 'dash'; P.n = dashA ? 2 : P.st === 'atk' || G.t - (P.la || 0) < .35 ? (P.n + 1) % 3 : 0; if (mv) P.f = ma; if (G.aim !== undefined) { P.f = G.aim; G.aim = undefined; } let b = null, bd = 4.2; for (const e of G.en) { const d = Math.hypot(e.x - P.x, e.z - P.z) - e.r, q = Math.abs(((Math.atan2(e.z - P.z, e.x - P.x) - P.f + Math.PI * 3) % TAU) - Math.PI); if (d < bd && q < 1.2 && Math.abs(e.y - P.y) < 1.7) { bd = d; b = e; } } if (b) P.f = Math.atan2(b.z - P.z, b.x - P.x); P.st = 'atk'; P.t = 0; P.dur = [.27, .27, .42][P.n]; P.hitD = 0; } }
+    if (S.sword && (buf.atk > G.t2)) { if (P.air >= .1 && P.st !== 'plunge' && P.y > w.H(P.x, P.z) + .25) { take('atk'); P.st = 'plunge'; P.vy = 3; P.t = 0; } else if (P.st === 'idle' || (P.st === 'dash' && P.t > .08)) {
+      take('atk'); const dashA = P.st === 'dash', seg = P.gua && P.gua.n < 2 && P.gua.t < 8; P.n = dashA ? 2 : seg ? P.gua.n + 1 : 0; if (mv) P.f = ma; if (G.aim !== undefined) { P.f = G.aim; G.aim = undefined; } mira(); P.st = 'atk'; P.t = 0; P.q = 0; P.hitD = 0; P.gua = null; P.at = dashA ? 146 : J.INI[P.n]; } else if (P.st === 'atk' && take('atk')) P.q = 1; }
   }
-  let sp = 4.7 * (P.over ? .72 : 1) * (G.cut && !P.go ? 0 : 1), vx = 0, vz = 0; if (G.cut && P.go) sp = P.goS || 3; if (P.st === 'dash') { vx = Math.cos(P.f) * 15.5; vz = Math.sin(P.f) * 15.5; if (Math.random() < .5) fx('blue', P.x, P.y + .3, P.z, { life: .25, s: .6, op: .6 }); if (P.t > .19) P.st = 'idle'; } else if (P.st === 'roll') { vx = Math.cos(P.f) * 8.2; vz = Math.sin(P.f) * 8.2; if (P.t > .4) P.st = 'idle'; } else if (P.st === 'atk') { const l = P.t < .1 ? (P.n === 2 ? 5 : 3.6) : 0; vx = Math.cos(P.f) * l + (mv ? Math.cos(ma) * 1.2 : 0); vz = Math.sin(P.f) * l + (mv ? Math.sin(ma) * 1.2 : 0); if (P.t > .06 && !P.hitD) { P.hitD = 1; slash(P.n); } if (P.t > P.dur) { P.st = 'idle'; P.la = G.t; } } else if (P.st === 'plunge') { if (P.t > .12) P.vy = -17; } else if (mv) { vx = Math.cos(ma) * sp; vz = Math.sin(ma) * sp; P.f = ma; }
+  let sp = 4.7 * (P.over ? .72 : 1) * (G.cut && !P.go ? 0 : 1), vx = 0, vz = 0; if (G.cut && P.go) sp = P.goS || 3; if (P.st === 'dash') { vx = Math.cos(P.f) * 15.5; vz = Math.sin(P.f) * 15.5; if (Math.random() < .5) fx('blue', P.x, P.y + .3, P.z, { life: .25, s: .6, op: .6 }); if (P.t > .19) P.st = 'idle'; } else if (P.st === 'roll') { vx = Math.cos(P.f) * 8.2; vz = Math.sin(P.f) * 8.2; if (P.t > .4) P.st = 'idle'; } else if (P.st === 'atk') {
+    const a0 = P.at, a1 = Math.min(J.FIM[P.n], a0 + dt * 60 * (a0 < 8 ? 8 / 14 : 1)), l = (J.pose(a1).ax - J.pose(a0).ax) / 16 / dt; P.at = a1; if (a0 < J.MIRA[P.n] && a1 >= J.MIRA[P.n]) { if (mv && !G.en.length) P.f = ma; mira(); } eventos(a0 || -1, a1);
+    vx = Math.cos(P.f) * l + (mv ? Math.cos(ma) * .9 : 0); vz = Math.sin(P.f) * l + (mv ? Math.sin(ma) * .9 : 0); if (a1 >= J.BATE[P.n] && !P.hitD) { P.hitD = 1; slash(P.n); }
+    if (a1 >= J.FIM[P.n]) { if (P.q && P.n < 2) { P.n++; P.q = 0; P.hitD = 0; if (mv) P.f = ma; if (G.aim !== undefined) { P.f = G.aim; G.aim = undefined; } mira(); } else { P.gua = { n: P.n, t: 0, at: a1 }; P.st = 'idle'; if (P.q) buf.atk = G.t2 + .2; } } } else if (P.st === 'plunge') { if (P.t > .12) P.vy = -17; } else if (mv) { vx = Math.cos(ma) * sp; vz = Math.sin(ma) * sp; P.f = ma; }
   if (P.kx || P.kz) { vx += P.kx; vz += P.kz; const k = Math.exp(-9 * dt); P.kx *= k; P.kz *= k; if (Math.hypot(P.kx, P.kz) < .2) P.kx = P.kz = 0; }
   const stp = P.air > .1 ? .3 : .55, n = Math.ceil(Math.hypot(vx, vz) * dt / .2) || 1; for (let i = 0; i < n; i++) { const nx = P.x + vx * dt / n, nz = P.z + vz * dt / n; if (w.free(nx, P.z, P.y, .26, stp)) P.x = nx; else if (vz === 0 || Math.abs(vz) < .1) { for (const o of [.3, -.3]) if (w.free(nx, P.z + o, P.y, .26, stp)) { P.z += Math.sign(o) * dt * 2; break; } } if (w.free(P.x, nz, P.y, .26, stp)) P.z = nz; else if (Math.abs(vx) < .1) { for (const o of [.3, -.3]) if (w.free(P.x + o, nz, P.y, .26, stp)) { P.x += Math.sign(o) * dt * 2; break; } } }
   let gy = -9; for (const [a, b] of [[0, 0], [.2, 0], [-.2, 0], [0, .2], [0, -.2]]) gy = Math.max(gy, w.Ty(P.x + a, P.z + b) === 'w' ? -1.2 + (w.H(P.x + a, P.z + b) + 1) : w.H(P.x + a, P.z + b)); if (gy > P.y + .6) gy = w.H(P.x, P.z);
   if (P.y > gy + .02 && !(P.air < .1 && P.y - gy <= .55)) { P.air += dt; if (P.st !== 'dash') P.vy -= 23 * dt; P.y += P.vy * dt; if (P.y <= gy) { P.y = gy; const pl = P.st === 'plunge'; land(pl); } } else { if (P.vy > 0) { P.y += P.vy * dt; P.vy -= 23 * dt; P.air = 1; } else { P.y = gy; if (P.air > .1) land(P.st === 'plunge'); P.air = 0; P.vy = 0; } }
   if (w.Ty(P.x, P.z) === 'w' && P.y < (w.H(P.x, P.z) + .35) && !G.dead) { snd.play('splash'); for (let i = 0; i < 6; i++) fx('blue', P.x + rand(-.4, .4), P.y + .4, P.z, { vy: rand(2, 4), g: 9, life: .5, s: .6 }); P.hp = Math.max(1, P.hp - 6); P.inv = 1; const [x, y, z] = P.safe; P.x = x; P.y = y; P.z = z; P.vy = 0; P.st = 'idle'; P.kx = P.kz = 0; } else if (P.air < .1 && w.Ty(P.x, P.z) !== 'w' && w.free(P.x, P.z, P.y, .45, .3)) { if (!G.en.length || (P.sfT = (P.sfT || 0) + dt) > .3) { P.sfT = 0; let ok = 1; for (const [a, b] of [[.6, 0], [-.6, 0], [0, .6], [0, -.6]]) if (w.Ty(P.x + a, P.z + b) === 'w') ok = 0; if (ok) P.safe = [P.x, P.y, P.z]; } }
-  P.mv = mv && P.st === 'idle'; if (P.mv) { P.wt += dt * (P.over ? 7 : 10); stepT -= dt; if (stepT < 0 && P.air < .1) { stepT = .27; snd.play('step'); fx('puff', P.x, P.y + .08, P.z, { life: .28, s: .38, op: .5 }); } }
+  P.mv = mv && P.st === 'idle'; if (P.mv) { P.wk = ((P.wk || 0) + dt * (P.over ? 1.3 : 1.82)) % 1; stepT -= dt; if (stepT < 0 && P.air < .1) { stepT = .27; snd.play('step'); fx('puff', P.x, P.y + .08, P.z, { life: .28, s: .38, op: .5 }); } }
   // calma: barulho, luz e multidão gastam; altura e distância devolvem
   let foes = 0; for (const e of G.en) if (Math.hypot(e.x - P.x, e.z - P.z) < 5 && Math.abs(e.y - P.y) < 1.5) foes++; const high = P.y > (G.map?.d.alto ?? 1.9) && !foes; G.high = high; P.calm = clamp(P.calm + (foes ? 1.2 : high ? 16 : 5) * dt, 0, 100); if (!foes && !G.en.length) P.hp = Math.min(P.max, P.hp + (high ? 5 : 1.5) * dt);
   if (P.calm <= 0 && !P.over) { P.over = 1; snd.muffle(1); ui.tip('Barulho demais! Afaste-se, suba num lugar alto ou use a carta CALMA.', 4); } if (P.over && P.calm > 35) { P.over = 0; snd.muffle(0); }
 }
 function land(pl) { P.air = 0; P.vy = 0; snd.play('land'); fx('puff', P.x, P.y + .1, P.z, { life: .3, s: .6 }); if (pl) { P.st = 'idle'; P.la = G.t; shock(P.x, P.y, P.z, 2.8, 20); } }
-const PX = K / 16, REST = -Math.PI * .79; // 1 px da arte na vertical; ângulo da lâmina deitada no ombro
-function drawP(dt) {
-  const o = oct(P.f), set = FR[G.save?.helm ? 1 : 0], climb = P.st === 'climb', roll = P.st === 'roll'; let dir = OCT[o], fl = FL[o], sy = 1, sx = 1; if (climb) { dir = 'N'; fl = 0; } if (P.air > .1) { sy = clamp(1 + P.vy * .02, .85, 1.15); sx = 2 - sy; }
-  const F = set[dir], st = Math.floor(P.wt) % 4, step = P.air > .1 ? 1 : P.mv || climb ? st : 0, S = G.save?.sword && !roll && !climb && !G.hideSword, carry = S && !['atk', 'plunge', 'dash'].includes(P.st), back = dir === 'N' || dir === 'NE';
-  // peso: o tronco afunda 1 px no passo e na respiração; cabeça junto, espada um tempo depois
-  const dip = P.mv ? (st & 1 ? 0 : PX) : P.st === 'idle' && P.air < .1 && Math.sin(G.t * 2.4) > .35 ? PX : 0, lag = P.mv ? (Math.floor(P.wt - .45) & 1 ? 0 : PX) : dip, bob = P.mv && st & 1 ? .05 : 0, y = P.y + bob;
-  if (roll) P.legs.set(set.roll[Math.floor(P.t * 20) % 4]).at(P.x, y, P.z); else { P.legs.set(F.legs[step], fl).at(P.x, y, P.z, sx, sy); P.torso.set(carry ? F.torsoC : F.torso, fl).at(P.x, y - dip, P.z, sx, sy); P.head.set(F.head, fl).at(P.x, y - dip, P.z, sx, sy); P.cover.set(F.cover, fl).at(P.x, y - dip, P.z, sx, sy); P.hand.set(P.hand.f, fl).at(P.x, y - lag, P.z); }
-  const vis = !(P.inv > 0 && P.st !== 'dash' && Math.floor(G.t * 14) & 1 && !G.dead), glow = P.flash > 0 ? 1.4 : P.st === 'dash' ? .9 : .34; for (const s of P.body) { s.m.emissiveIntensity = glow; s.o.visible = vis && (s === P.legs || (!roll && (s === P.cover ? carry && back : s === P.hand ? carry && !back : true))); }
-  P.sh.position.set(P.x, Math.max(G.w.H(P.x, P.z), -.4) + .03, P.z); P.sh.scale.set(.95, 1, .6);
-  P.sw.o.visible = !!S; if (!S) P.head.bias = .76; else {
-    let a, bias = .73, hx = 0, hy = .42; const cx = Math.cos(P.f), sz = Math.sin(P.f);
-    if (carry) { const m = (fl ? -1 : 1) * (dir === 'N' ? -1 : 1); a = m > 0 ? REST : Math.PI - REST; hx = m * 4 / 16; hy = 7.4 * PX - lag; }
-    else if (P.st === 'atk') { const k = Math.min(1, P.t / (P.dur * .62)), e = 1 - (1 - k) ** 3; let q; if (P.n === 2) q = P.f - 1 - (1 - e) * TAU; else q = P.f + (P.n === 1 ? 1 : -1) * (1.7 - 3.2 * e); a = Math.atan2(Math.sin(q) * .77, Math.cos(q)); bias = Math.sin(q) < -.25 ? .5 : 1.1; hx = Math.cos(q) * .42; hy = .45 - Math.max(0, Math.sin(q)) * .22; }
-    else if (P.st === 'plunge') { a = Math.PI / 2; hy = .75; } else { a = Math.atan2(-sz * .77, -cx) + .2; hx = -cx * .3; }
-    P.head.bias = bias > 1 ? 1.13 : .76; P.sw.bias = bias; P.head.at(P.x, y - dip, P.z, sx, sy); P.sw.set(A.sword(a, G.dirty, carry ? (back ? 1 : fl ? 3 : 2) : 0)).at(P.x + hx, y + hy, P.z); }
+function drawP(dt) { // tempo das poses em tiques de 1/60 s; as poses e a montagem ficam em joao.js
+  const S = G.save?.sword && !G.hideSword ? 1 : 0, hm = G.save?.helm ? 1 : 0, sj = G.dirty ? 1 : 0, d = G.hold > 0 ? 0 : dt * 60, ar = P.air > .1, passo = P.mv ? J.anda(P.wk || 0) : null;
+  if (P.st !== 'idle' || ar || !S) { P.gua = null; P.ass = 99; } if (P.mv || P.st !== 'idle' || ar) P.pt = 0; else if (!P.gua) P.pt = (P.pt || 0) + d;
+  if (P.st === 'roll') J.rola(hm, Math.floor(P.t * 20) % 4 * (Math.cos(P.f) < -.1 ? 3 : 1) % 4);
+  else if (P.st === 'climb') { const q = J.anda((P.wt / 8) % 1); J.guarda(-Math.PI / 2, hm, { al: q.al.map(v => Math.max(0, v) * 1.5), br: 0 }, 0, 0); }
+  else if (P.st === 'atk') { const q = J.pose(P.at); q.vt = P.at; J.golpe(P.f, hm, q, { t: P.at, suja: sj, w: P.at < 8 ? 1 - (P.at / 8) ** 2 : P.at > 224 ? J.suave((P.at - 224) / 16) : 0 }); }
+  else if (S && P.st === 'dash') J.golpe(P.f, hm, { ...J.BASEP, a: 170, el: 10, inc: 3, pe: -2, pd: 2, st: 1.1, r: 5 }, { suja: sj });
+  else if (S && P.st === 'plunge') J.golpe(P.f, hm, { ...J.BASEP, el: -88, r: 4, z: 0, le: 2, ld: 1, cb: 1, olho: 1, st: 1.1 }, { suja: sj });
+  else if (P.gua) { const c = P.gua; c.t += d; const v = Math.max(0, c.t - 8) + (passo ? 5 : 0), w = Math.max(c.n === 2 ? 1 : 0, J.suave(Math.min(1, v / 16))); J.golpe(P.f, hm, J.mistura(J.pose(c.at), w), { w, suja: sj, passo }); if (w >= 1) { P.gua = null; P.ass = 0; P.pt = 0; } }
+  else if (ar) J.guarda(P.f, hm, { pe: [1.6, -1.6], al: [2, .6], bl: S ? Math.round(clamp(-P.vy * .45, -2, 3)) : 0, cb: P.vy > 2 ? 1 : 0, br: 1 }, S, sj);
+  else if (P.mv) { P.ass = 99; J.guarda(P.f, hm, passo, S, sj); }
+  else if (S && P.ass < 20) { J.guarda(P.f, hm, J.assenta(P.ass), 1, sj); P.ass += d; }
+  else J.guarda(P.f, hm, J.parado(P.pt, S), S, sj);
+  let sy = 1, sx = 1; if (ar && P.st === 'idle') { sy = clamp(1 + P.vy * .014, .9, 1.1); sx = 2 - sy; }
+  const vis = !(P.inv > 0 && P.st !== 'dash' && Math.floor(G.t * 14) & 1 && !G.dead), glow = P.flash > 0 ? 1.4 : P.st === 'dash' ? .9 : .34;
+  P.cam.frente.bias = P.st === 'atk' || P.gua ? 1.1 : .8; for (const k in P.cam) { const s = P.cam[k]; s.at(P.x, P.y, P.z, sx, sy); s.o.visible = vis && J.temCamada(k) && !(G.dead && k !== 'corpo'); } P.cam.corpo.m.emissiveIntensity = glow;
+  P.sh.position.set(P.x, Math.max(G.w.H(P.x, P.z), -.4) + .03, P.z); const alto = P.st === 'atk' ? J.pose(P.at).z * .04 : 0; P.sh.scale.set(.95 - alto, 1, .6 - alto * .6);
 }
 // ---------- inimigos ----------
 const EF = A.enemies(); const W8 = function* (t) { while (t > 0) t -= yield; }; const dP = e => Math.hypot(P.x - e.x, P.z - e.z), aP = e => Math.atan2(P.z - e.z, P.x - e.x);

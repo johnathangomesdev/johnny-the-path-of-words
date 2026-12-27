@@ -35,49 +35,13 @@ const SK = { f: '#f7c9a0', F: '#e09a72', k: '#1d1020', w: '#ffffff', p: '#e8806a
 const JOAO = { ...SK, h: '#3a2018', H: '#5e3420', o: '#8a5230', t: '#a5262c', T: '#d83338', L: '#ff7a5a', b: '#1f4984', B: '#437cc3', s: '#f4efe2', S: '#a1adbc' };
 const BODY = {
   S: ['....hhhhhh....', '..hhHHHHHHhh..', '.hHHooHHHHHHh.', '.hHHHHHHHHHHh.', '.hHHfHffHfHHh.', '.hHffffffffHh.', '.Fffkwffkwffh.', '..ffkkffkkff..', '...pffffffp...', '....tffffT....', '..tTTLLTTTTt..', '..ftTTTTTTtf..', '..fbBBBBBBbf..', '...bBb..bBb...', '...sS....sS...'],
-  SE: ['....hhhhhh....', '..hhHHHHHHhh..', '.hHHooHHHHHHh.', '.hHHHHHHHHHHh.', '.hHHHHffHffHh.', '.hHHffffffffh.', '.hFfffkwffkw..', '..FfffkkffkkF.', '...fpfffffpf..', '....tfffff....', '..tTTTLLTTTt..', '..tfTTTTTTtf..', '..bfBBBBBBbf..', '...bBb..bBb...', '...sS...sS....'],
-  E: ['....hhhhhh....', '..hhHHHHHHh...', '.hHHooHHHHHh..', '.hHHHHHHHHHh..', '.hHHHHHHHfff..', '.hHHHhffffff..', '.hHHFffffkwf..', '..hhfffffkkf..', '....ffffffpf..', '....tTffff....', '...tTTLLTt....', '...tTffTTt....', '...bBffBBb....', '....bBbBb.....', '....sS.sS.....'],
-  NE: ['....hhhhhh....', '..hhHHHHHHhh..', '.hHHHHooHHHHh.', '.hHHHHHHHHHHh.', '.hHHHHHHHHHff.', '.hHHHHHHHHfff.', '.hhHHHHHHHFff.', '..hhHHHHHhff..', '...hhhhhhff...', '....tTTTTt....', '..tTTTTLLTTt..', '..ftTTTTTTtf..', '..fbBBBBBBbf..', '...bBb..bBb...', '...sS...sS....'],
-  N: ['....hhhhhh....', '..hhHHHHHHhh..', '.hHHooHHHHHHh.', '.hHHHHHHHHHHh.', '.hHHHHHHHHHHh.', '.hHHHHHHHHHHh.', '.FhHHHHHHHHhF.', '..hhHHHHHHhh..', '...hhhhhhhh...', '....tTTTTt....', '..tTTLLTTTTt..', '..ftTTTTTTtf..', '..fbBBBBBBbf..', '...bBb..bBb...', '...sS....sS...'],
 };
-// elmo do rei goblin: couro de aviador, óculos na testa e conchas nos ouvidos
-const HELM = {
-  S: ['....mmmmmm....', '..mmMMMMMMmm..', '.mMMnnMMMMMMm.', '.qcCCqqqCCCcq.', '.mMcccMMcccMm.', 'qQm........mQq', 'qQq........qQq', '.qq........qq.'],
-  SE: ['....mmmmmm....', '..mmMMMMMMmm..', '.mMMnnMMMMMMm.', '.mqqcCCqqCCcq.', '.mMMMcccMcccm.', '.mqQQ.......m.', '.qQQQq........', '..qqq.........'],
-  E: ['....mmmmmm....', '..mmMMMMMMm...', '.mMMnnMMMMMm..', '.mqqqqqqcCCc..', '.mMMMMMMMccc..', '.mMqQQq.......', '.mMQQQQ.......', '..mqQQq.......'],
-  NE: ['....mmmmmm....', '..mmMMMMMMmm..', '.mMMMMnnMMMMm.', '.mqqqqqqqqqqm.', '.mMMMMMMMMMMm.', '.mMMMMMMMqQQ..', '.mmMMMMMMQQQ..', '..mmMMMMmqQq..'],
-  N: ['....mmmmmm....', '..mmMMMMMMmm..', '.mMMnnMMMMMMm.', '.mqqqqqqqqqqm.', '.mMMMMMMMMMMm.', 'qQMMMMMMMMMMQq', 'qQmMMMMMMMMmQq', '.qmmMMMMMMmmq.'],
-};
-const HMP = { m: '#5a2f1a', M: '#934b1e', n: '#c66e2d', q: '#c98a1a', Q: '#ffd23f', c: '#2f68a8', C: '#8ff0ff' };
 function legs(c, k, top = 3) { // passo: um pé sobe 1 px
   if (!k) return c; const w = c.width, h = c.height, n = cv(w, h), y = h - top; n.g.drawImage(c, 0, 0);
   const x = k === 1 ? 0 : w / 2 | 0; n.g.clearRect(x, y, w / 2, top); n.g.drawImage(c, x, y + 1, w / 2, top - 1, x, y, w / 2, top - 1); return n;
 }
-// João em camadas: pernas < tronco < espada < cabeça < mão. Juntas e paradas, dão o mesmo desenho inteiriço.
-// Cada direção traz { legs:[4 passos], torso, torsoC (braço solto para segurar), head, cover (costas por cima do cabo) }.
-const solid = (c, x, y) => c.g.getImageData(x, y, 1, 1).data[3] > 40;
-function part(rows, full, extra) { // contorno próprio, sem riscar as outras partes do corpo
-  const c = cv(16, 17); stamp(c, rows, JOAO); extra?.(c); const own = cv(16, 17); own.g.drawImage(c, 0, 0); outline(c);
-  for (let y = 0; y < 17; y++) for (let x = 0; x < 16; x++) if (solid(full, x, y) && !solid(own, x, y)) c.g.clearRect(x, y, 1, 1);
-  return c;
-}
-export function joaoFrames(helm) {
-  const o = {}, no = n => Array(n).fill('');
-  for (const f in BODY) {
-    const R = BODY[f], full = cv(16, 17), hat = c => helm && stamp(c, HELM[f], HMP); stamp(full, R, JOAO); hat(full);
-    const skin = k => k === 'f' || k === 'F', hip = [...R[12]].map((k, x) => (skin(k) ? (x > 3 && x < 10 ? 'B' : '.') : k)).join('');
-    const tr = [R[9], R[10], R[11], [...R[12]].map(k => (skin(k) ? k : '.')).join('')], left = f === 'N'; // N: o cabo fica do lado esquerdo da tela
-    const free = tr.map((r, i) => (i < 1 ? r : [...r].map((k, x) => (skin(k) && (f === 'E' ? 1 : left ? x < 7 : x > 6) ? (i < 3 && f === 'E' ? 'T' : '.') : k)).join('')));
-    const legsC = part([...no(12), hip, R[13], R[14]], full), torso = part([...no(9), ...tr], full), torsoC = part([...no(9), ...free], full);
-    const cover = cv(16, 17); cover.g.drawImage(torsoC, 0, 0); cover.g.clearRect(left ? 10 : 0, 0, 6, 17);
-    o[f] = { legs: [0, 1, 0, 2].map(k => frame(legs(legsC, k))), torso: frame(torso), torsoC: frame(torsoC), head: frame(part(R.slice(0, 9), full, hat)), cover: frame(cover) };
-  }
-  o.roll = [0, 1, 2, 3].map(k => { const c = cv(18, 18), b = cv(14, 14); stamp(b, BODY.S.slice(0, 13), JOAO, 0, 0); if (helm) stamp(b, HELM.S, HMP, 0, 0); c.g.translate(9, 9); c.g.rotate(k * Math.PI / 2); c.g.drawImage(b, -7, -7); c.g.setTransform(1, 0, 0, 1, 0, 0); return frame(outline(c)); });
-  return o;
-}
-// antebraço e punho fechado em volta do cabo
-export const joaoHand = () => { const c = cv(18, 17); px(c, JOAO.T, [10, 10, 2, 2]); px(c, JOAO.t, [10, 11, 2, 1]); px(c, SK.f, [12, 9, 3, 3]); px(c, SK.F, [12, 11, 3, 1], [13, 10, 1, 1]); return frame(outline(c), 8); };
-export const joaoHead = helm => { const c = cv(16, 12); stamp(c, BODY.SE.slice(0, 10), JOAO); if (helm) stamp(c, HELM.SE, HMP); return outline(c); };
+// o João é montado em joao.js, que registra aqui o rosto e o elmo usados nos ícones
+export const liga = {}, joaoHead = helm => liga.cabeca(helm);
 function person(p, o = {}) {
   const r = BODY.S.slice(), P = { ...JOAO, ...p }; if (o.tall) r.splice(12, 0, '..ftTTTTTTtf..', '...tTTTTTTt...'); if (o.tall) r.splice(r.length - 2, 0, '...bBb..bBb...');
   const c = cv(16, r.length + 2); stamp(c, r, P);
@@ -106,11 +70,11 @@ function weaponPx(c, x0, y0, ang, fn, max = 60) {
   const ca = Math.cos(ang), sa = Math.sin(ang);
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const dx = x + .5 - x0, dy = y + .5 - y0, u = dx * ca + dy * sa, v = -dx * sa + dy * ca; if (u < -14 || u > max) continue; const k = fn(u, v); if (k) { c.g.fillStyle = k; c.g.fillRect(x, y, 1, 1); } }
 }
-const blade = dirty => (u, v) => {
+export const blade = dirty => (u, v) => {
   const a = Math.abs(v);
   if (dirty) { const n = Math.sin(u * 1.7 + v * 2.3) + Math.sin(u * .6 - v * 1.9); const k = blade(0)(u, v); if (!k) return null; return n > .9 ? '#6aae3c' : n > .1 ? '#7a5a3a' : n > -.8 ? '#5a4030' : '#94866e'; }
-  if (u < -8.5 && u > -12 && a < 2.2) return a < 1 ? '#8ff0ff' : '#c98a1a';
-  if (u <= 0 && u >= -8.5 && a < 1.3) return Math.floor(u) & 1 ? '#437cc3' : '#1f4984';
+  if (u < -4.5 && u > -7.5 && a < 2.2) return a < 1 ? '#8ff0ff' : '#c98a1a';
+  if (u <= 0 && u >= -4.5 && a < 1.3) return Math.floor(u) & 1 ? '#437cc3' : '#1f4984';
   if (u > 0 && u < 3.4 && a < 8 - u * .6) return a > 5.5 ? '#fff6c0' : u < 1.4 ? '#f9d32c' : '#c98a1a';
   if (u >= 3.4 && u < 38) {
     const w = u < 8 ? 4 + (u - 3.4) * .35 : u > 30 ? 5.6 - (u - 30) * .66 : 5.6; if (a > w) return null;
@@ -119,8 +83,8 @@ const blade = dirty => (u, v) => {
   } return null;
 };
 export const NANG = 48; const swc = {};
-export function sword(ang, dirty, cut) { // cut 1: sem cabo (escondido atrás do corpo); 2 e 3: guarda sem a ponta que sobraria ao lado da cabeça
-  const i = ((Math.round(ang / (Math.PI * 2) * NANG) % NANG) + NANG) % NANG, k = i + (dirty ? 'd' : '') + (cut ? 'c' + cut : ''), fn = blade(dirty); if (!swc[k]) { const c = cv(84, 84); weaponPx(c, 42, 42, i / NANG * Math.PI * 2, cut ? (u, v) => (cut === 1 ? u < 3.4 : u < 3.4 && (cut === 2 ? v : -v) > 4) ? null : fn(u, v) : fn); swc[k] = frame(outline(c), 42, 42); } return swc[k]; }
+export function sword(ang, dirty, cut) { // cut 1: sem cabo (escondido atrás do corpo); 2 e 3: guarda sem as pontas que sobrariam na cabeça e no peito
+  const i = ((Math.round(ang / (Math.PI * 2) * NANG) % NANG) + NANG) % NANG, k = i + (dirty ? 'd' : '') + (cut ? 'c' + cut : ''), fn = blade(dirty); if (!swc[k]) { const c = cv(84, 84); weaponPx(c, 42, 42, i / NANG * Math.PI * 2, cut ? (u, v) => (cut === 1 ? u < 3.4 : u < 3.4 && Math.abs(v) > 4) ? null : fn(u, v) : fn); swc[k] = frame(outline(c), 42, 42); } return swc[k]; }
 export const swordIcon = () => { const c = cv(26, 26); weaponPx(c, 7, 19, -Math.PI / 4, (u, v) => blade(0)(u / .5, v / .5)); return outline(c); };
 // arcos de corte, deitados no chão 3D
 export function crescent(full) {
@@ -206,7 +170,7 @@ export const ITEM = {
   laco: () => frame(art(['rR...Rr', 'RPR.RPR', 'RPPrPPR', 'RPR.RPR', 'rR.R.Rr', '..R.R..', '.rR.Rr.'], { r: '#c8305a', R: '#ff5a8a', P: '#ffb0c8' })),
   lenco: () => frame(art(['..vVVVv...', '.vVLLVVv..', 'vVLVVvVVv.', '.vVVv.vVVv', '..vVv..vVv', '...v....v.'], { v: '#5a3a9a', V: '#7a4fc0', L: '#b890f0' })),
   relogio: () => frame(art(['...oo...', '..oyyo..', '.oyWWyo.', 'oyWkWWyo', 'oyWkkWyo', 'oyWWWWyo', '.oyWWyo.', '..oooo..'], { o: '#a86a10', y: '#f9d32c', W: '#fff6e0', k: '#1d1020' })),
-  elmo: () => { const c = cv(16, 11); stamp(c, HELM.S, HMP); return frame(outline(c)); },
+  elmo: () => liga.elmoItem(),
   segredo: () => frame(art(['...Y...', '..YWY..', '.YWWWY.', 'YWWWWWY', '.YWWWY.', '..YWY..', '...Y...'], { Y: '#6ff0ea', W: '#ffffff' })),
   nota: () => frame(art(['..kkkk', '..kPPk', '..k..k', '.kk.kk', 'kPkkPk', 'kkk.kk'], { k: '#8a55c8', P: '#e8c0ff' })),
   orbe: () => { const c = cv(14, 14); ball(c, 7, 7, 5.5, 5.5, ['#7a2aa8', '#d05ae8', '#ffe0ff']); return frame(outline(c, '#2a0838'), 7, 7); },
