@@ -105,5 +105,5 @@ export const MAPS = {
     intro() { cut(async () => { await say('', 'A floresta se abriu para uma fortaleza sombria, de corredores estreitos, escadarias altas e salões abafados. Ali vivia o mago que levou a família de João.'); await say('pato', 'Ele conjura todo tipo de criatura: som, luz e muita gente apertada. Você tem o elmo, o arco e a espada. Se fecharem o cerco, saia rolando ou abra espaço com um corte largo. Estou logo atrás de você.'); obj('Entre no castelo'); }); },
   },
 };
-import { sword } from './art.js'; import { Spr } from './game.js';
-const blade = (x, z) => { const s = new Spr(sword(Math.PI / 2, 1), { bias: .9 }); s.at(x, 3, z); G.items.push(s); return s; };
+import { Spr } from './game.js';
+const blade = (x, z) => { const s = new Spr('espada'); s.o.rotation.set(0, .35, Math.PI / 2); s.at(x, 3, z); G.items.push(s); return s; };

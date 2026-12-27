@@ -1,0 +1,33 @@
+// Pintura: sorteio com semente e telas lisas em alta definição.
+let s = 7;
+export const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+export const seed = n => { s = n >>> 0; };
+export const rr = (a, b) => a + (b - a) * rnd();
+export const pick = a => a[Math.floor(rnd() * a.length)];
+const TAU = Math.PI * 2;
+export function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.g = c.getContext('2d', { willReadFrequently: true }); return c; }
+const bloco = (g, x, y, w, h, r, cor) => { g.fillStyle = cor; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+// repete o desenho nas bordas para a textura emendar
+const volta = (g, W, H, f) => { for (const a of [-W, 0, W]) for (const b of [-H, 0, H]) { g.save(); g.translate(a, b); f(); g.restore(); } };
+// parede de blocos arredondados: rejunte escuro, corpo liso, luz em cima e sombra embaixo
+export function muro(cores, luz, sombra, rej, bh, w0, w1, raio, W = 384, H = 256) {
+  const c = cv(W, H), g = c.g; seed(5); g.fillStyle = rej; g.fillRect(0, 0, W, H); const L = [];
+  for (let y = 0; y < H; y += bh) { const n = Math.round(W / ((w0 + w1) / 2)), P = Array.from({ length: n }, () => rr(w0, w1)), t = P.reduce((a, b) => a + b); let x = rr(0, w0); for (const p of P) { const w = p / t * W; L.push([x, y, w, pick(cores)]); x += w; } }
+  volta(g, W, H, () => { for (const [x, y, w, cor] of L) { bloco(g, x + 2, y + 2, w - 4, bh - 4, raio, sombra); bloco(g, x + 2, y + 2, w - 4, bh - 8, raio, luz); bloco(g, x + 2, y + 5, w - 4, bh - 11, raio, cor); g.globalAlpha = .45; bloco(g, x + 9, y + 8, Math.min(w * .3, 26), 3.5, 2, luz); g.globalAlpha = 1; } }); return c;
+}
+export function casco() { const W = 256, c = cv(W, W), g = c.g; g.fillStyle = '#7e4d2b'; g.fillRect(0, 0, W, W); seed(9); g.lineCap = 'round'; const L = Array.from({ length: 34 }, () => [rr(0, W), rr(0, W), rr(26, 74), rr(4, 9), pick(['#5e3420', '#5e3420', '#96623a', '#a8703f']), rr(-6, 6)]); volta(g, W, W, () => { for (const [x, y, h, w, cor, d] of L) { g.strokeStyle = cor; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + d, y + h / 2, x, y + h); g.stroke(); } }); return c; }
+export function tabuas() { const W = 256, c = cv(W, W), g = c.g; seed(4); g.fillStyle = '#3e1d14'; g.fillRect(0, 0, W, W); for (let i = 0; i < 4; i++) { const y = i * 64; bloco(g, -20, y + 2, W + 40, 60, 0, '#f0a856'); bloco(g, -20, y + 7, W + 40, 55, 0, i & 1 ? '#bf6f30' : '#cc8440'); g.fillStyle = '#9a5526'; g.fillRect(0, y + 55, W, 7); g.strokeStyle = 'rgba(120,62,28,.55)'; g.lineWidth = 3; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const x = rr(10, 190), q = y + rr(18, 46); g.beginPath(); g.moveTo(x, q); g.quadraticCurveTo(x + 24, q - 3, x + rr(36, 60), q); g.stroke(); } } return c; }
+// franja da grama na beira do degrau: pontas redondas com contorno
+export function franja() { const W = 512, H = 96, c = cv(W, H), g = c.g; seed(11); const P = []; for (let x = 0; x < W; x += 32) P.push([x + 16, rr(38, 84)]); const cam = (d, q) => { g.beginPath(); g.moveTo(-40, -10); for (const o of [-W, 0, W]) for (const [x, h] of P) { g.lineTo(x + o - 17 + d, 8); g.quadraticCurveTo(x + o - 17 + d, h * q - d, x + o, h * q - d); g.quadraticCurveTo(x + o + 17 - d, h * q - d, x + o + 17 - d, 8); } g.lineTo(W + 40, -10); g.fill(); }; g.fillStyle = '#1d3f1d'; cam(0, 1); g.fillStyle = '#478534'; cam(3.5, .96); g.fillStyle = '#5fa53a'; cam(5, .72); g.fillStyle = '#8cc84c'; g.fillRect(0, 0, W, 9); return c; }
+// mancha macia (sombra dos pés, brilho)
+export const mancha = (meio = .35) => { const c = cv(128, 128), q = c.g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(meio, 'rgba(255,255,255,.9)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.g.fillStyle = q; c.g.fillRect(0, 0, 128, 128); return c; };
+export const sombra = () => { const c = cv(128, 128), q = c.g.createRadialGradient(64, 64, 0, 64, 64, 63); q.addColorStop(0, '#000'); q.addColorStop(.78, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); c.g.fillStyle = q; c.g.fillRect(0, 0, 128, 128); return c; };
+// aviso no chão: miolo claro e aro marcado
+export const aro = () => { const c = cv(256, 256), g = c.g, q = g.createRadialGradient(128, 128, 0, 128, 128, 120); q.addColorStop(0, 'rgba(255,255,255,.14)'); q.addColorStop(.8, 'rgba(255,255,255,.3)'); q.addColorStop(1, 'rgba(255,255,255,.55)'); g.fillStyle = q; g.beginPath(); g.arc(128, 128, 120, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.arc(128, 128, 120, 0, TAU); g.stroke(); return c; };
+// parede da onda de som: crista branca e corpo que some
+export const onda = () => { const W = 256, H = 64, c = cv(W, H), g = c.g, y = x => 24 + Math.sin(x / W * TAU * 2) * 11, linha = () => { for (let x = -4; x <= W + 4; x += 4) g.lineTo(x, y(x)); }, q = g.createLinearGradient(0, 14, 0, H); q.addColorStop(0, 'rgba(255,255,255,.1)'); q.addColorStop(1, 'rgba(255,255,255,.55)'); g.fillStyle = q; g.beginPath(); g.moveTo(-4, H); linha(); g.lineTo(W + 4, H); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); linha(); g.stroke(); return c; };
+// rachadura do terceiro golpe
+export const racha = () => { const c = cv(256, 256), g = c.g; g.fillStyle = '#1e0427'; for (let i = 0; i < 7; i++) { const q = i * .9 + .4, L = 66 + 26 * (i % 3), A = [], B = []; for (let k = 0; k <= 9; k++) { const w = q + .42 * Math.sin(k * 1.3 + i), l = k / 9 * L, e = 8 * (1 - k / 9), x = 128 + Math.cos(w) * l, y = 128 + Math.sin(w) * l; A.push([x - Math.sin(w) * e, y + Math.cos(w) * e]); B.unshift([x + Math.sin(w) * e, y - Math.cos(w) * e]); } g.beginPath(); [...A, ...B].forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); } g.beginPath(); g.arc(128, 128, 13, 0, TAU); g.fill(); return c; };
+export const pegada = () => { const c = cv(48, 32), g = c.g; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(31, 16, 14, 9.5, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(11, 16, 8, 7.5, 0, 0, TAU); g.fill(); return c; };
+// nuvens lisas do miradouro (fora do ciclo principal: emendam nas quatro bordas)
+export const nuvens = fbm => { const N = 256, c = cv(N, N), im = c.g.createImageData(N, N), C = [[168, 124, 172], [226, 164, 168], [250, 206, 184], [255, 236, 214]]; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const w = Math.sin(i / N * TAU) * 2, e = Math.sin(j / N * TAU) * 2, n = fbm(w + 5, e + 9) * .6 + fbm(e * 1.7 + 20, w * 1.7 + 7) * .4, v = Math.max(0, Math.min(2.999, (n - .34) / .26 * 3)), k = Math.floor(v), f = Math.min(1, (v - k) * 2.2), p = (j * N + i) * 4; for (let q = 0; q < 3; q++) im.data[p + q] = C[k][q] + (C[k + 1][q] - C[k][q]) * f; im.data[p + 3] = 255; } c.g.putImageData(im, 0, 0); return c; };
