@@ -74,26 +74,34 @@ const CHAO = `uniform sampler2D uNo,uTi;uniform ivec2 uTa;uniform float uDu;unif
 float no(vec2 p){return texture2D(uNo,(p+.5)/256.).r;}float fb(vec2 p){return no(p)*.65+no(p*2.3+vec2(5.,0.))*.35;}
 float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 int ti(vec2 c){return int(texelFetch(uTi,clamp(ivec2(c),ivec2(0),uTa-1),0).r*255.+.5);}
+float al(vec2 c){return texelFetch(uTi,clamp(ivec2(c),ivec2(0),uTa-1),0).g*21.25;}
 float cx(vec2 p,vec2 b,float r){vec2 d=abs(p)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
 vec3 bloco(vec2 q,vec2 t,float r,vec3 c,vec3 cl,vec3 es,vec3 re,float a){float d=cx(q,t,r),e=cx(q+vec2(0.,.03),t-.045,r*.8);vec3 k=mix(es,c,1.-smoothstep(-a,a,e));k=mix(k,cl,(1.-smoothstep(-a,a,abs(cx(q,t-.05,r*.8))-.017))*step(q.y,-t.y*.35)*.75);return mix(re,k,1.-smoothstep(-a,a,d));}
+// piso que manda num ponto: tipo, folga até a borda e o segundo tipo (o mesmo cálculo existe em World.piso)
+vec3 piso(vec2 p,vec2 e,int own,vec2 P0){
+ vec2 w=p+e+(uDu>.5?vec2(0.):(vec2(fb(p*1.1),fb(p*1.1+vec2(40.,0.)))-.5)*1.15);float W[7],ho=uDu>.5?0.:al(floor(P0));for(int i=0;i<7;i++)W[i]=0.;vec2 q=w-.5,i0=floor(q),f=q-i0;
+ for(int j=0;j<2;j++)for(int i=0;i<2;i++){int t=ti(i0+vec2(float(i),float(j)));if(t==3||t==6||(uDu>.5?t==0:abs(al(i0+vec2(float(i),float(j)))-ho)>.6))t=own;W[t]+=(i==0?1.-f.x:f.x)*(j==0?1.-f.y:f.y);}
+ int t=own,t2=own;float m=1.;if(own!=3&&own!=6){float b=-1.,s=0.;for(int i=0;i<7;i++){if(W[i]>b){s=b;t2=t;b=W[i];t=i;}else if(W[i]>s){s=W[i];t2=i;}}if(s<=0.)t2=t;m=b-max(s,0.);}
+ return vec3(float(t),m,float(t2));}
 vec3 chao(vec2 p){
- float a=max(length(fwidth(p))*.75,.004);vec2 w=p+(uDu>.5?vec2(0.):(vec2(fb(p*1.1),fb(p*1.1+vec2(40.,0.)))-.5)*1.15);
- int own=ti(floor(p));float W[7];for(int i=0;i<7;i++)W[i]=0.;vec2 q=w-.5,i0=floor(q),f=q-i0;
- for(int j=0;j<2;j++)for(int i=0;i<2;i++){int t=ti(i0+vec2(float(i),float(j)));if(t==3||t==6||(t==0&&uDu>.5))t=own;W[t]+=(i==0?1.-f.x:f.x)*(j==0?1.-f.y:f.y);}
- int t=own;float m=1.;if(own!=3&&own!=6){float b=-1.,s=0.;for(int i=0;i<7;i++){if(W[i]>b){s=b;b=W[i];t=i;}else if(W[i]>s)s=W[i];}m=b-max(s,0.);}
+ float a=max(length(fwidth(p))*.75,.004);int own=ti(floor(p));vec3 R=piso(p,vec2(0.),own,p);int t=int(R.x),t2=int(R.z);float m=R.y;bool vao=false;
+ if(uDu<.5&&m<.95&&own!=3&&own!=6){
+  if(t==2||t2==2){vec2 g=vec2(p.x,p.y*2.);float l=floor(g.y),o=hs(vec2(l,2.))*.7,id=floor((p.x+o)/.72);vec2 k=vec2((id+.5)*.72-o,(l+.5)*.5);int ot=t==2?t2:t;vec3 Q=piso(k,vec2(0.),own,p);
+   float d=cx(p-k,vec2(.33,.222),.11);if(int(Q.x)==2&&d<.03){t=2;vao=true;m=1.;}else{t=ot;t2=2;m=int(Q.x)==2?.3+d*2.:.6;}}
+  else if((t==0&&t2==1)||(t==1&&t2==0)){float x=p.x*1.5+no(p*.7)*1.6,y=p.y*1.5+no(p*.7+vec2(20.,9.))*1.6;R=piso(p,vec2(sin(y*6.283)*.045,-(.5+.5*sin(x*6.283))*.11),own,p);t=int(R.x);m=R.y;t2=int(R.z);}}
  vec3 A=uCo[t*5],B=uCo[t*5+1],C=uCo[t*5+2],D=uCo[t*5+3],E=uCo[t*5+4],c=A;float n=fb(p*.45),br=fb(p*.22+vec2(31.,12.))*.6+fb(p*1.1+vec2(7.,50.))*.4;
  if(t==0||t==1||t==6){c=mix(C,A,smoothstep(.41,.43+a,n));c=mix(c,B,smoothstep(.56,.58+a,n));
   if(t==0)for(int k=0;k<2;k++){vec2 g=p*(k==0?1.05:1.7)+float(k)*7.3,id=floor(g),o=g-id-.5-(vec2(hs(id),hs(id+3.1))-.5)*.5;float h=hs(id+9.7);if(h>(k==0?.55:.62)){for(int b=-1;b<2;b++){float x=float(b);vec2 u=o-vec2(x*.085,abs(x)*.02);u.x-=x*-u.y*.55;float d=max(abs(u.x)-.03*(1.-clamp(-u.y/.2+.1,0.,1.)*.8),abs(u.y+.05)-.12);c=mix(c,h>.8?E:D,(1.-smoothstep(-a,a*1.5,d))*.8);}}}
-  if(t==1){vec2 g=p*1.35,id=floor(g),o=g-id-.5-(vec2(hs(id),hs(id+3.1))-.5)*.5;float h=hs(id+5.3);if(h>.6){float R=.07+.09*fract(h*7.),d=length(o*vec2(.8,1.15))-R;c=mix(c,D,1.-smoothstep(-a,a*1.5,d));c=mix(c,B,1.-smoothstep(-a,a*1.5,d+.03));c=mix(c,E,1.-smoothstep(-a,a*1.5,length((o+vec2(.02,.03))*vec2(.8,1.15))-R*.5));}}}
- else if(t==2){vec2 g=vec2(p.x,p.y*2.);float l=floor(g.y),x=(p.x+hs(vec2(l,2.))*.7)/.72,id=floor(x);float h=hs(vec2(id,l));vec2 u=vec2((x-id-.5)*.72,(g.y-l-.5)*.5);c=bloco(u,vec2(.33,.222),.11,h>.66?B:h>.33?A:mix(A,C,.7),E,C,D,a);}
+  if(t==1){vec2 g=p*1.35,id=floor(g),o=g-id-.5-(vec2(hs(id),hs(id+3.1))-.5)*.5;float h=hs(id+5.3);if(h>(m<.9?.38:.6)){float R=(m<.9?.05:.07)+.09*fract(h*7.),d=length(o*vec2(.8,1.15))-R;c=mix(c,D,1.-smoothstep(-a,a*1.5,d));c=mix(c,B,1.-smoothstep(-a,a*1.5,d+.03));c=mix(c,E,1.-smoothstep(-a,a*1.5,length((o+vec2(.02,.03))*vec2(.8,1.15))-R*.5));}}}
+ else if(t==2){vec2 g=vec2(p.x,p.y*2.);float l=floor(g.y),x=(p.x+hs(vec2(l,2.))*.7)/.72,id=floor(x);float h=hs(vec2(id,l));vec2 u=vec2((x-id-.5)*.72,(g.y-l-.5)*.5);c=bloco(u,vec2(.33,.222),.11,h>.66?B:h>.33?A:mix(A,C,.7),E,C,D,a);if(vao)m=1.;}
  else if(t==4){float l=floor(p.y),x=p.x+mod(l,2.)*.5,id=floor(x),h=hs(vec2(id,l));c=bloco(vec2(x-id-.5,p.y-l-.5),vec2(.47),.07,h>.6?B:h>.2?A:mix(A,C,.6),E,C,D,a);}
  else if(t==3){float x=p.x*2.,id=floor(x),h=hs(vec2(id,1.)),l=floor((p.y+h*4.)/3.2);vec2 u=vec2((x-id-.5)*.5,p.y+h*4.-(l+.5)*3.2);h=hs(vec2(id,l));c=bloco(u.yx,vec2(1.57,.228),.05,h>.5?B:mix(A,B,.35),E,C,D,a);float v=sin(p.y*2.3+h*9.)*.05+.02;c=mix(c,C,(1.-smoothstep(0.,a*1.5,abs(u.x-v)-.008))*.5);}
  else if(t==5){vec2 g=vec2(p.x+p.y,p.x-p.y)*.9,id=floor(g),u=g-id-.5;c=mix(c,C,step(.5,fract((id.x+id.y)*.5)));float d=abs(u.x)+abs(u.y)-.13;c=mix(c,D,1.-smoothstep(-a,a*1.5,d));c=mix(c,D,smoothstep(.10-a,.10+a,m)*(1.-smoothstep(.26-a,.26+a,m)));}
  c*=1.+(br-.5)*.22;
- if(t!=3&&t!=6){float k=a*2.;vec3 L=t==0?B:t==5?C:E;c=mix(c,mix(c,L,.7),(1.-smoothstep(.3-k,.3+k,m))*(t==5?0.:1.));c=mix(c,D*(t==5?.25:.8),1.-smoothstep(.11-k,.11+k,m));}
+ if(t!=3&&t!=6){float k=a*2.;vec3 L=t==0?B:t==5||(t==1&&t2==0)?C:E;c=mix(c,mix(c,L,.7),(1.-smoothstep((t==1&&t2==0?.5:.3)-k,(t==1&&t2==0?.5:.3)+k,m))*(t==5?0.:1.));c=mix(c,D*(t==5?.25:.8),1.-smoothstep(.11-k,.11+k,m));}
  return c;}
 `;
-const chaoM = (W, Hh, t, cast) => { const d = new Uint8Array(W * Hh * 4); t.forEach((k, i) => { d[i * 4] = Math.max(0, TIPOS.indexOf(k)); }); const ti = new T.DataTexture(d, W, Hh); ti.needsUpdate = true; const m = std({ roughness: cast ? .62 : .95 }); m.chao = ti; m.onBeforeCompile = s => { Object.assign(s.uniforms, { uNo: { value: ruidoT }, uTi: { value: ti }, uTa: { value: [W, Hh] }, uDu: { value: cast ? 1 : 0 }, uCo: { value: CORES } }); s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWp;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', CHAO + 'void main() {').replace('#include <map_fragment>', `diffuseColor.rgb=chao(vWp.xz+${PAD}.);`); }; m.customProgramCacheKey = () => 'chao'; return m; };
+const chaoM = (W, Hh, t, cast, vis) => { const d = new Uint8Array(W * Hh * 4); t.forEach((k, i) => { d[i * 4] = Math.max(0, TIPOS.indexOf(k)); d[i * 4 + 1] = Math.max(0, Math.min(255, (vis[i] + 7.5) * 12)); }); const ti = new T.DataTexture(d, W, Hh); ti.needsUpdate = true; const m = std({ roughness: cast ? .62 : .95 }); m.chao = ti; m.onBeforeCompile = s => { Object.assign(s.uniforms, { uNo: { value: ruidoT }, uTi: { value: ti }, uTa: { value: [W, Hh] }, uDu: { value: cast ? 1 : 0 }, uCo: { value: CORES } }); s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWp;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', CHAO + 'void main() {').replace('#include <map_fragment>', `diffuseColor.rgb=chao(vWp.xz+${PAD}.);`); }; m.customProgramCacheKey = () => 'chao'; return m; };
 
 export class World {
   constructor(d) { this.d = d; this.W = d.W + PAD * 2; this.Hh = d.H + PAD * 2; const n = this.W * this.Hh; this.h = new Float32Array(n); this.t = new Array(n).fill(d.base || 'g'); this.b = new Uint8Array(n).fill(1); this.fr = new Uint8Array(n); this.passa = 0; this.ob = new Uint8Array(n); this.obPassa = 0; this.bal = [0, 0, 0, 0]; this.lad = []; this.props = []; this.torch = []; this.anim = []; this.g = new T.Group(); }
@@ -133,6 +141,16 @@ export class World {
       if (sky) { draw[i] = 0; vis[i] = -7; } }
     this.ground3D(vis, draw, cast, sky); this.decor(near, cast, sky); for (const l of this.lad) this.ladder3D(l); this.flush(); return this;
   }
+  // mesmo cálculo do chão pintado (função piso do CHAO): diz que piso aparece no ponto e a folga até a borda
+  piso(x, z) {
+    const no = (a, b) => { const i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, q = (u, v) => NT[(u & 255) + (v & 255) * 256]; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }, fb = (a, b) => no(a, b) * .65 + no(a * 2.3 + 5, b * 2.3) * .35;
+    const px = x + PAD, pz = z + PAD, T1 = (a, b) => { const k = this.t[Math.max(0, Math.min(this.Hh - 1, b)) * this.W + Math.max(0, Math.min(this.W - 1, a))]; return k === 'l' ? 'g' : k; }, own = T1(Math.floor(px), Math.floor(pz)); if (own === 'b' || own === 'w') return [own, 1]; const y0 = this.vis[this.i(x, z)];
+    const wx = px + (fb(px * 1.1, pz * 1.1) - .5) * 1.15 - .5, wz = pz + (fb(px * 1.1 + 40, pz * 1.1) - .5) * 1.15 - .5, i = Math.floor(wx), j = Math.floor(wz), f = wx - i, g = wz - j, S = {};
+    for (const [a, b, p] of [[0, 0, (1 - f) * (1 - g)], [1, 0, f * (1 - g)], [0, 1, (1 - f) * g], [1, 1, f * g]]) { let k = T1(i + a, j + b); if (k === 'b' || k === 'w' || Math.abs(this.vis[this.i(i + a - PAD, j + b - PAD)] - y0) > .6) k = own; S[k] = (S[k] || 0) + p; }
+    const o = Object.entries(S).sort((a, b) => b[1] - a[1]); return [o[0][0], o[0][1] - (o[1]?.[1] || 0)];
+  }
+  // cabe uma moita aqui? a base inteira precisa estar na grama, longe da terra e da pedra
+  naGrama(x, z, s) { const r = .36 * s; for (const [a, b] of [[0, 0], [-r, 0], [r, 0], [0, -.4 * s], [0, .22 * s]]) { const [k, m] = this.piso(x + a, z + b); if (k !== 'g' || m < .16) return false; } return true; }
   ground3D(vis, draw, cast, sky) {
     const { W, Hh, t } = this, V = [], U = [], N = [], wl = { rock: [[], []], dirt: [[], []], cast: [[], []], wood: [[], []] }, F = [[], []], ww = [];
     const hv = (x, z) => x < 0 || z < 0 || x >= W || z >= Hh ? -9 : vis[z * W + x], cor = (x, z) => { if (cast) return [x, z]; return [x + (NT[(x * 57 + z * 131) & 65535] - .5) * .34, z + (NT[(x * 91 + z * 17 + 999) & 65535] - .5) * .34]; };
@@ -146,7 +164,7 @@ export class World {
         for (let r = 0; r < R; r++) { const a0 = P(p, oa, r), a1 = P(p, oa, r + 1), b0 = P(q, oe, r), b1 = P(q, oe, r + 1), v0 = (y - (y - y1) * r / R) / 4, v1 = (y - (y - y1) * (r + 1) / R) / 4; vp.push(...a0, ...a1, ...b0, ...b0, ...a1, ...b1); vu.push(u0, v0, u0, v1, u1, v0, u1, v0, u0, v1, u1, v1); }
         if ((ty === 'g' || ty === 'd') && y - y1 > .3 && !cast) { const fh = Math.min(.7, y - y1), f = (c0, o, dn) => [c0[0] + o[0] * (dn ? .16 : 0) - PAD + dx * .03, y + .015 - dn * fh, c0[1] + o[1] * (dn ? .16 : 0) - PAD + dz * .03], a0 = f(p, oa, 0), a1 = f(p, oa, 1), b0 = f(q, oe, 0), b1 = f(q, oe, 1), s = (dx ? z : x) / 4; F[0].push(...a0, ...a1, ...b0, ...b0, ...a1, ...b1); F[1].push(s, 1, s, 0, s + .25, 1, s + .25, 1, s, 0, s + .25, 0); } } }
     const mk = (v, u, n, m, cs) => { if (!v.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); if (u) g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); if (n) g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); else g.computeVertexNormals(); const e = new T.Mesh(g, m); e.receiveShadow = true; e.castShadow = !!cs; this.g.add(e); return e; };
-    mk(V, U, N, chaoM(W, Hh, t, cast), 1); for (const k in wl) mk(wl[k][0], wl[k][1], null, MAT[k], 1); mk(F[0], F[1], F[0].map((_, i) => [0, .8, .6][i % 3]), MAT.fringe);
+    mk(V, U, N, chaoM(W, Hh, t, cast, vis), 1); for (const k in wl) mk(wl[k][0], wl[k][1], null, MAT[k], 1); mk(F[0], F[1], F[0].map((_, i) => [0, .8, .6][i % 3]), MAT.fringe);
     if (ww.length) { const wt = waterT(), m = cast ? toon({ color: '#160b2c', emissive: '#2a1450', emissiveIntensity: .4 }) : caust(toon({ map: wt, emissive: '#123a5a', emissiveIntensity: .5 })); mk(ww, ww.filter((_, i) => i % 3 !== 1).map(v => v / 4), ww.map((_, i) => i % 3 === 1 ? 1 : 0), m); this.anim.push(q => { wt.offset.y = q * .035; wt.offset.x = Math.sin(q * .3) * .02; }); }
     if (sky) { const ct = tex(nuvens(fbm), 1); ct.repeat.set(9, 9); const m = new T.Mesh(new T.PlaneGeometry(190, 190), new T.MeshBasicMaterial({ map: ct })); m.rotation.x = -Math.PI / 2; m.position.set(this.d.W / 2, -6.5, this.d.H / 2); this.g.add(m); this.anim.push(q => { ct.offset.x = q * .006; }); }
   }
@@ -185,7 +203,7 @@ export class World {
     for (let z = 1; z < Hh - 1; z++) for (let x = 1; x < W - 1; x++) { const i = z * W + x, wx = x - PAD + rr(.25, .75), wz = z - PAD + rr(.25, .75), y = vis[i]; if (cast) continue;
       if (b[i]) { if (sky || t[i] === 'w' || y > .1 && !near(x, z, -1, 1, -1, 1)) continue; if (used[i]) continue; const edge = near(x, z, -1, 1, -1, 1), north = near(x, z, -1, 1, -4, 0), hot = near(x, z, -9, 9, -9, 11); if (!hot) continue;
         if (north) { if (rnd() < (edge ? .62 : .4)) { if (rnd() < .22) this.rock(wx, y, wz, rr(.35, .6)); else this.bush(wx, y, wz, rr(.8, 1.15), pick([...mix])); } } else if (rnd() < (edge ? .5 : .33)) { this.tree(wx, y, wz, rr(.9, 1.3), pick([...mix])); for (let a = -1; a <= 1; a++) for (let e = -1; e <= 1; e++) used[i + a + e * W] = 1; } else if (edge) this.bush(wx, y, wz, rr(.7, 1), pick([...mix])); }
-      else if (t[i] === 'g') { const n = fbm(x * .5, z * .5) > .5 ? 3 : 1; for (let k = 0; k < n; k++) if (rnd() < .5) this.tuft(x - PAD + rnd(), y, z - PAD + rnd(), rnd() < .8 ? Math.floor(rr(0, 4)) : Math.floor(rr(4, 8)), rr(.8, 1.15)); } else if (t[i] === 'w' && !cast && rnd() < .05) this.rock(wx, -.6, wz, rr(.25, .45)); }
+      else if (t[i] === 'g') { const n = fbm(x * .5, z * .5) > .5 ? 3 : 1; for (let k = 0; k < n; k++) if (rnd() < .5) { let tx = x - PAD + rnd(), tz = z - PAD + rnd(); const k = rnd() < .8 ? Math.floor(rr(0, 4)) : Math.floor(rr(4, 8)), s = rr(.8, 1.15); for (let q = 0; q < 5; q++) { const e = q > 2 ? .6 : s; if (this.naGrama(tx, tz, e)) { this.tuft(tx, y, tz, k, e); break; } tx = x - PAD + (tx * 7.31 + q * .37 + 99) % 1; tz = z - PAD + (tz * 5.17 + q * .61 + 99) % 1; } } } else if (t[i] === 'w' && !cast && rnd() < .05) this.rock(wx, -.6, wz, rr(.25, .45)); }
     for (const p of this.props) this.prop(...p);
   }
   prop(k, x, z, a = 0) {
