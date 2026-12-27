@@ -26,5 +26,5 @@ Depois abra http://localhost:8134.
 
 ## Versões
 
-Cada versão guardada é uma tag (`v0.1`, `v0.2`…). A lista está em [VERSOES.md](VERSOES.md).
+Cada versão guardada é um commit (`v0.1`, `v0.2`…). A lista, com link para cada uma, está em [VERSOES.md](VERSOES.md).
 A `v0.3` é a do jogo principal; da `v0.4` em diante são versões de desenvolvimento, com o modo treino.

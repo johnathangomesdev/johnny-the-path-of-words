@@ -1,16 +1,16 @@
 # Versões
 
-Toda versão nova: mude o número em `js/ui.js` ("Versão …"), acrescente uma linha aqui, faça o commit e crie a tag.
-Só há tag das versões guardadas; as intermediárias foram somadas à seguinte.
+Toda versão nova: mude o número em `js/ui.js` ("Versão …"), acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
+O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.19** — combo em cima do inimigo, 1 hit por golpe; vozes novas dos inimigos comuns; moita só nasce na grama; bordas novas entre grama, terra e pedra.
-- **0.6.15** — cartas como barra de habilidades; trilha sonora, vitória, derrota e item.
-- **0.6.5** — HUD nova, vida em corações, sons de caixa e vaso quebrando.
-- **0.5.9** — voz de dor de cada criatura.
-- **0.5.5** — ajustes nos efeitos e no flow.
-- **0.5.4** — ajustes nos efeitos de impacto e poeira.
-- **0.5.2** — jogo inteiro em modelos 3D, sem pixel art.
-- **0.4** — flow e euforia, arco, efeitos sonoros, vento, objetos que quebram, primeiros modelos 3D.
-- **0.3** — versão do jogo principal.
-- **0.2** — ajustes sobre a primeira versão.
-- **0.1** — primeira versão jogável.
+- **0.6.19** ([`4f00216`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/4f00216)) — combo em cima do inimigo, 1 hit por golpe; vozes novas dos inimigos comuns; moita só nasce na grama; bordas novas entre grama, terra e pedra.
+- **0.6.15** ([`445a97c`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/445a97c)) — cartas como barra de habilidades; trilha sonora, vitória, derrota e item.
+- **0.6.5** ([`fa66447`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/fa66447)) — HUD nova, vida em corações, sons de caixa e vaso quebrando.
+- **0.5.9** ([`a5ba009`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/a5ba009)) — voz de dor de cada criatura.
+- **0.5.5** ([`8d435ca`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/8d435ca)) — ajustes nos efeitos e no flow.
+- **0.5.4** ([`d93296c`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/d93296c)) — ajustes nos efeitos de impacto e poeira.
+- **0.5.2** ([`6027d19`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/6027d19)) — jogo inteiro em modelos 3D, sem pixel art.
+- **0.4** ([`1e4e265`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/1e4e265)) — flow e euforia, arco, efeitos sonoros, vento, objetos que quebram, primeiros modelos 3D.
+- **0.3** ([`6de62e4`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/6de62e4)) — versão do jogo principal.
+- **0.2** ([`d940f10`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/d940f10)) — ajustes sobre a primeira versão.
+- **0.1** ([`e0435c2`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/e0435c2)) — primeira versão jogável.
