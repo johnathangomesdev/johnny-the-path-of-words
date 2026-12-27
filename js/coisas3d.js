@@ -5,7 +5,7 @@ import { toon, casca, tex } from './world.js';
 import { mancha } from './pintura.js';
 import { pinta, bola, caixa, torno, tubo, elmo, arco, flecha, espada } from './joao3d.js';
 const TAU = Math.PI * 2; let cena, olho = new T.Quaternion(), hora = 0; const vivos = new Set();
-export const usa = (sc, cam) => { cena = sc; olho = cam.quaternion; }; export const passo = t => { hora = t; for (const s of vivos) s.vive(); };
+let luzir = () => { }; export const usa = (sc, cam, br) => { cena = sc; olho = cam.quaternion; luzir = br || luzir; }; export const passo = t => { hora = t; for (const s of vivos) s.vive(); };
 const semAlfa = (m, luz) => { m.keep = 1; m.onBeforeCompile = s => { if (luz) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*${luz};\n#include <opaque_fragment>`); s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', 'gl_FragColor.a=0.;'); }; m.customProgramCacheKey = () => 'coisa' + (luz || 0); return m; };
 const MC = semAlfa(toon({ vertexColors: true }), '.3'), ML = semAlfa(new T.MeshBasicMaterial({ vertexColors: true })), MB = semAlfa(new T.MeshBasicMaterial({ color: '#ffffff' })); MB.customProgramCacheKey = () => 'coisaB';
 // ---------- formas
@@ -62,7 +62,7 @@ export function borboleta(brilha) {
 const sorte = (i, k = 1) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return v - Math.floor(v); };
 const PRETO = '#120616', polar = (n, f, a0) => Array.from({ length: n * 2 }, (_, i) => { const a = a0 + i / n * Math.PI, r = f(i); return [Math.cos(a) * r, Math.sin(a) * r]; });
 // a mesma forma com d a mais em volta, para o traço preto ficar igual e forte até nas pontas finas
-const engorda = (P, d) => P.map(([x, y], i) => { const n = P.length, [ax, ay] = P[(i + n - 1) % n], [bx, by] = P[(i + 1) % n], u = Math.hypot(x - ax, y - ay), v = Math.hypot(bx - x, by - y), n1 = [(y - ay) / u, (ax - x) / u], n2 = [(by - y) / v, (x - bx) / v], mx = n1[0] + n2[0], my = n1[1] + n2[1], m = Math.hypot(mx, my) || 1, c = Math.max(.3, m / 2); return [x + mx / m * d / c, y + my / m * d / c]; });
+const engorda = (P0, d) => { let ar = 0; P0.forEach(([x, y], i) => { const [u, v] = P0[(i + 1) % P0.length]; ar += x * v - u * y; }); return fora(ar < 0 ? [...P0].reverse() : P0, d); }, fora = (P, d) => P.map(([x, y], i) => { const n = P.length, [ax, ay] = P[(i + n - 1) % n], [bx, by] = P[(i + 1) % n], u = Math.hypot(x - ax, y - ay), v = Math.hypot(bx - x, by - y), n1 = [(y - ay) / u, (ax - x) / u], n2 = [(by - y) / v, (x - bx) / v], mx = n1[0] + n2[0], my = n1[1] + n2[1], m = Math.hypot(mx, my) || 1, c = Math.max(.3, m / 2); return [x + mx / m * d / c, y + my / m * d / c]; });
 const chapa = (P, z) => { const f = new T.Shape(); P.forEach(([x, y], i) => i ? f.lineTo(x, y) : f.moveTo(x, y)); return new T.ShapeGeometry(f).translate(0, 0, z); }, menor = (P, k) => P.map(([x, y]) => [x * k, y * k]);
 const camadas = (P, d, z = 0, cor = '#ffcf3a', k = .72) => [[chapa(engorda(P, d), z), PRETO, 0], [chapa(P, z + .02), cor, 0], [chapa(menor(P, k), z + .04), '#ffffff', 0]];
 const agulha = (a, r0, r1, w, d, z, cor) => { const m = r0 + (r1 - r0) * .4, C = Math.cos(a), S = Math.sin(a), P = [[r0, 0], [m, -w], [r1, 0], [m, w]].map(([x, y]) => [x * C - y * S, x * S + y * C]); return [[chapa(engorda(P, d), z), PRETO, 0], [chapa(P, z + .008), cor, 0]]; };
@@ -89,7 +89,7 @@ const mostra = e => {
   } e.p.instanceMatrix.needsUpdate = true;
 };
 const guarda = e => { e.o.visible = false; ativos.delete(e); livres.push(e); };
-export const passoGolpes = dt => { for (const e of [...ativos]) { e.t += dt; if (e.t >= TOTAL) guarda(e); else mostra(e); } for (const e of [...nuvens]) { e.t += dt; if (e.t >= TNUV) some(e); else infla(e); } }, limpaGolpes = () => { for (const e of [...ativos]) guarda(e); for (const e of [...nuvens]) some(e); };
+export const passoGolpes = dt => { for (const e of [...ativos]) { e.t += dt; if (e.t >= TOTAL) guarda(e); else mostra(e); } for (const e of [...nuvens]) { e.t += dt; if (e.t >= TNUV) some(e); else infla(e); } for (const e of [...magias]) e.passo(dt); }, limpaGolpes = () => { for (const e of [...ativos]) guarda(e); for (const e of [...nuvens]) some(e); for (const e of [...magias]) e.rm(); };
 
 // ---------- poeira da caminhada, em 15 quadros: nuvem baixa, nuvem cheia, abre em seis montinhos, encolhe até virar pontos
 const MONTES = [[-.19, .6], [.58, .44], [.98, -.12], [.52, -.56], [-.34, -.54], [-.76, .02]], NB = 27, TNUV = .56, livresN = [], nuvens = new Set(), some = e => { e.p.visible = false; nuvens.delete(e); livresN.push(e); }; let gBola;
@@ -103,3 +103,41 @@ const infla = e => {
     mo.position.set(x * e.lado, Math.max(y, r * .8), z); mo.rotation.set(0, 0, 0); mo.scale.setScalar(Math.max(r, 1e-4)); mo.updateMatrix(); e.p.setMatrixAt(i, mo.matrix);
   } e.p.instanceMatrix.needsUpdate = true;
 };
+
+// ---------- magia das sombras, em 15 quadros: brota da mão, vira um dardo com fitas girando e, quando acerta, abre em espinhos, redemoinho, nuvem roxa e pontinhos
+const ESC = '#1b0b33', ROX = '#5a22b4', VIV = '#9a48f0', LIL = '#d9a8ff', CLA = '#fbeeff', deitado = g => g.rotateZ(-Math.PI / 2);
+const gancho = (a0, giro, r0, r1, w, n = 9) => { const A = [], B = []; for (let i = 0; i <= n; i++) { const k = i / n, a = a0 + giro * k, r = r0 + (r1 - r0) * k, e = w * Math.sin(Math.PI * Math.min(1, k * .8 + .12)) * (i === n ? 0 : 1); A.push([Math.cos(a) * (r + e), Math.sin(a) * (r + e)]); if (i < n) B.unshift([Math.cos(a) * (r - e), Math.sin(a) * (r - e)]); } return [...A, ...B]; };
+const traco = (P, z, cor, d = .035) => [[chapa(engorda(P, d), z), PRETO, 0], [chapa(P, z + .01), cor, 0]], babado = (n, R, f, sem) => Array.from({ length: n * 7 }, (_, i) => { const l = Math.floor(i / 7), k = i % 7 / 7, a = (l + k) / n * TAU, r = R * (.86 + .22 * sorte(l, sem)) * (1 - f + f * Math.sqrt(Math.max(0, 1 - (2 * k - 1) ** 2))); return [Math.cos(a) * r, Math.sin(a) * r]; });
+const dardo = () => { const L = [[deitado(torno([[0, -1.55], [.035, -1.2], [.075, -.75], [.15, -.35], [.19, -.08], [.17, .1], [.09, .28], [0, .42]], 14)), x => x > .2 ? CLA : x > .02 ? LIL : x > -.3 ? VIV : x > -.7 ? ROX : ESC]]; for (let i = 0; i < 13; i++) { const c = i & 1, h = c ? .62 : .8, g = new T.ConeGeometry(c ? .06 : .075, h, 5).scale(1, 1, .6).rotateZ(Math.PI / 2 - (c ? .3 : .2)).translate(-h * .5 - (c ? .02 : .1), c ? .24 : .2, 0).rotateX(i / 13 * TAU); L.push([g, c ? x => x > -.25 ? LIL : VIV : x => x > -.3 ? ROX : ESC, .8]); } return monta(L, .036); };
+const fita = (f, cor, r) => { const P = []; for (let i = 0; i <= 26; i++) { const k = i / 26, a = f + k * 8.4, R = .1 + .2 * Math.sin(Math.PI * Math.min(1, k * 1.15)); P.push(new T.Vector3(.08 - k * 1.35, Math.cos(a) * R, Math.sin(a) * R)); } return [new T.TubeGeometry(new T.CatmullRomCurve3(P), 60, r, 5), cor]; };
+const BROTA = () => monta([...Array.from({ length: 11 }, (_, i) => traco(gancho(i / 11 * TAU, .75, .3, .62 + .3 * sorte(i), .05), i * .012, [ESC, ROX, VIV][i % 3])).flat(), ...camadas(polar(7, i => i & 1 ? .13 : .3 + .16 * sorte(i, 2), .3), .045, .16, VIV, .55)], 0);
+const ESTOURO = [ // [desde quando, escala no começo, escala no fim, peça]
+  [0, .7, 1.05, () => Array.from({ length: 25 }, (_, i) => { const k = (sorte(i) - .5) * 4, c = Math.max(.35, 1 - Math.abs(Math.abs(k) - 1.1) * .4) * (.6 + .6 * sorte(i, 2)); return agulha(k, .05, 1.05 * c, .05 + .05 * c, .03, i * .016, [ESC, ROX, VIV, LIL][i % 4]); }).flat().concat(camadas(polar(6, i => i & 1 ? .14 : .32, .1), .04, .45, LIL, .7))],
+  [.05, .8, 1.06, () => [...Array.from({ length: 9 }, (_, i) => agulha(i / 9 * TAU + sorte(i), .3, 1.05 + .3 * sorte(i, 4), .06, .03, i * .004, ESC)).flat(), ...traco(babado(10, .78, .22, 3), .06, ROX, .05), [chapa(babado(9, .58, .22, 5), .09), VIV, 0], ...Array.from({ length: 10 }, (_, i) => traco(gancho(i / 10 * TAU, 1.5, .16, .8 + .34 * sorte(i, 6), .06), .12 + i * .014, [ESC, ESC, LIL, ROX][i % 4], .028)).flat(), ...camadas(polar(8, i => i & 1 ? .13 : .42 + .12 * sorte(i, 8), .2), .03, .32, LIL, .7)]],
+  [.115, .86, 1.1, () => [...Array.from({ length: 13 }, (_, i) => agulha(i / 13 * TAU + sorte(i, 3) * .4, .5, 1.12 + .2 * sorte(i, 5), .075, .035, i * .003, i % 3 ? ESC : VIV)).flat(), ...traco(babado(13, .98, .2, 2), .06, ESC, .055), [chapa(babado(12, .82, .2, 6), .08), ROX, 0], [chapa(babado(11, .66, .2, 9), .1), VIV, 0], [chapa(babado(9, .48, .22, 4), .12), CLA, 0]]],
+], FIME = .2, TMAG = .56, NM = 34; let gM; const livresM = [], magias = new Set();
+class Magia {
+  constructor() {
+    gM ||= { d: dardo(), f: monta([[...fita(0, ESC, .03)], [...fita(Math.PI, LIL, .02)]], .02), b: BROTA(), e: ESTOURO.map(c => monta(c[3](), 0)), n: monta([[bola(1, 0, 0, 0, 1, 1, 1, 18), '#33175c'], [bola(.93, -.07, .2, .16, 1, 1, 1, 18), '#7a49c4', 0]], .24), g: tex(mancha(.12)) };
+    const m = (g, pai) => { const q = new T.Mesh(g, ML); q.frustumCulled = false; pai.add(q); return q; }; this.vo = new T.Group(); this.sp = new T.Group(); this.vo.add(this.sp); this.d = m(gM.d, this.sp); this.f = m(gM.f, this.vo); this.o = new T.Group(); this.b = m(gM.b, this.o); this.e = gM.e.map(g => m(g, this.o)); this.n = new T.InstancedMesh(gM.n, ML, NM); this.n.frustumCulled = false; this.o.add(this.n);
+    this.h = new T.Mesh(new T.PlaneGeometry(2.6, 2.6), new T.MeshBasicMaterial({ map: gM.g })); this.h.layers.disableAll(); luzir(this.h, .5, '#8a3cff'); this.lu = new T.Group(); this.lu.add(this.h); cena.add(this.vo, this.o, this.lu);
+  }
+  // a = direção no chão; tam = tamanho
+  solta(x, y, z, a, tam) { this.t = 0; this.te = -1; this.a = a; this.tam = tam; this.sem = Math.random() * 90; this.x0 = x; this.y0 = y; this.z0 = z; this.x = x; this.y = y; this.z = z; magias.add(this); this.passo(0); return this; }
+  at(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
+  estoura(k = 1) { this.te = 0; this.ke = k; this.passo(0); }
+  rm() { this.vo.visible = this.o.visible = this.lu.visible = false; if (magias.delete(this)) livresM.push(this); }
+  passo(dt) {
+    const S = this.tam; this.t += dt; if (this.te >= 0 && (this.te += dt) >= TMAG) return this.rm(); const t = this.t, te = this.te, nasce = Math.min(1, t / .22), some = te < 0 ? 1 : Math.max(0, 1 - te / .09), cx = Math.cos(this.a), cz = Math.sin(this.a);
+    this.vo.visible = some > 0; this.vo.position.set(this.x, this.y, this.z); this.vo.rotation.set(0, -this.a, 0); const p = 1 + .05 * Math.sin(t * 31); this.vo.scale.set(S * Math.max(.05, (.2 + .8 * nasce) * some), S * p * (.6 + .4 * nasce), S * p * (.6 + .4 * nasce)); this.sp.rotation.x = t * 5; this.f.rotation.x = -t * 13;
+    this.lu.visible = te < FIME; this.lu.position.set(this.x - cx * .2 * S, this.y, this.z - cz * .2 * S); this.lu.quaternion.copy(olho); this.lu.scale.setScalar(S * (te >= 0 ? 1.5 : .8 + .08 * Math.sin(t * 23)));
+    const o = this.o; o.visible = true; o.quaternion.copy(olho); o.scale.setScalar(S * (te >= 0 ? this.ke : 1)); if (te >= 0) o.position.set(this.x, this.y, this.z).add(FR.set(0, 0, .9).applyQuaternion(olho)); else o.position.set(this.x0, this.y0, this.z0);
+    const b = te < 0 && t < .16; this.b.visible = b; if (b) { this.b.scale.setScalar(.45 + .75 * (1 - (1 - t / .16) ** 2)); this.b.rotation.z = this.sem + t * 6; }
+    const n = te >= 0 && te < FIME ? ESTOURO.findLastIndex(c => te >= c[0]) : -1; this.e.forEach((m, i) => { m.visible = i === n; }); if (n >= 0) { const [q0, q1, q2] = ESTOURO[n], f = ESTOURO[n + 1]?.[0] ?? FIME, k = (te - q0) / (f - q0), m = this.e[n]; m.scale.setScalar(q1 + (q2 - q1) * k); m.rotation.z = n ? this.sem + (n === 1 ? k * .5 : 0) : Math.atan2(-cz * .72, cx); }
+    for (let i = 0; i < NM; i++) { let x = 0, y = 0, z = 0, r = 0; const q = sorte(i, this.sem), an = (i + q * .7) / 12 * TAU;
+      if (te >= 0) { const k = Math.max(0, Math.min(1, (te - (i < 12 ? .15 : .18)) / (TMAG - .19))), s = 1 - (1 - k) ** 2.2; if (k > 0) { if (i < 12) { const m = i >> 1, l = i & 1, w = (m + sorte(m, this.sem) * .5) / 6 * TAU + l * .24 * (1 - .4 * k), R = .84 + .38 * s * (.75 + .5 * sorte(m, this.sem + 3)) - l * .07; x = Math.cos(w) * R; y = Math.sin(w) * R; r = (l ? .17 : .25) * (.85 + .3 * q) * Math.max(0, 1 - k * 1.2); z = -.1; } else { const R = .35 + (.6 + .55 * q) * s; const w = an * 1.63; x = Math.cos(w) * R; y = Math.sin(w) * R; r = .05 * (.6 + q) * (1 - k); z = .3; } } }
+      else if (i < 6) { const k = Math.min(1, t / .42), R = .16 + .4 * k; x = Math.cos(an * 2) * R; y = Math.sin(an * 2) * R * .8; r = t > .06 ? .17 * (.7 + .6 * q) * (1 - k) : 0; z = -.3; }
+      mo.position.set(x, y, z); mo.rotation.set(0, 0, 0); mo.scale.setScalar(Math.max(r, 1e-4)); mo.updateMatrix(); this.n.setMatrixAt(i, mo.matrix); } this.n.instanceMatrix.needsUpdate = true;
+  }
+}
+export const magia = (x, y, z, a, tam) => (livresM.pop() || new Magia()).solta(x, y, z, a, tam);
