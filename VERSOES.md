@@ -3,7 +3,8 @@
 Toda versão nova: mude `VERSAO` em `js/ui.js`, acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
-- **0.6.41** — menu inicial com vida: João e pato respiram, borboleta e pássaros voam e o castelo das sombras brilha.
+- **0.6.42** — corrige o menu inicial, que ficava parado na página do artifact.
+- **0.6.41** ([`3371f1a`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/3371f1a)) — menu inicial com vida: João e pato respiram, borboleta e pássaros voam e o castelo das sombras brilha.
 - **0.6.40** ([`9925817`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/9925817)) — corações de vida menores.
 - **0.6.39** ([`25abd45`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/25abd45)) — faixa branca dos lugares mais transparente: some nos cantos e fica mais forte atrás da letra.
 - **0.6.38** ([`3608347`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/3608347)) — nomes dos lugares com letra mais limpa e parecida com a do título, sobre uma faixa branca; ao entrar no jogo ou trocar de capítulo, o mapa anterior não aparece mais.

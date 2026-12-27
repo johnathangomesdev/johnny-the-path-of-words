@@ -1,6 +1,6 @@
 // A pintura do menu inicial com vida: o João e o pato respiram, a borboleta e os pássaros voam e o castelo brilha.
 // Tudo num desenho só (WebGL). As peças soltas e o fundo atrás delas vêm de img/capa_pecas.webp (ferramentas/capa).
-// Sem WebGL, ou para quem pediu menos movimento no sistema, fica a pintura parada, que é o fundo do #capa no CSS.
+// Sem WebGL fica a pintura parada, que é o fundo do #capa no CSS.
 const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', FS = `precision highp float;
 uniform sampler2D img,pec; uniform vec2 res,org; uniform float esc,t,suave;
 const vec2 IM=vec2(2048.,1152.),AT=vec2(1270.,400.);
@@ -53,7 +53,8 @@ void main(){
     poe(c,peca(q+vec2(124.5,840.),vec4(80.,785.,80.,83.),vec2(985.,275.)));}}
   gl_FragColor=vec4(c,1.);}`;
 let gl, U, cv, pronta = 0, liga = 0, t0 = 0, ant = 0, rq = 0, menos = () => false;
-const foto = src => new Promise((r, n) => { const i = new Image(); i.onload = () => r(i); i.onerror = n; i.src = src; });
+// por fetch, e não por <img>: na página isolada do artifact a imagem comum é bloqueada no WebGL
+const foto = async src => { const b = await (await fetch(src)).blob(); return createImageBitmap(b, { premultiplyAlpha: 'premultiply' }); };
 async function monta() {
   cv = document.createElement('canvas'); gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl) throw 0; cv.addEventListener('webglcontextlost', () => { pronta = 0; cv.remove(); });
   const F = await Promise.all(['img/capa.webp', 'img/capa_pecas.webp'].map(foto)), pr = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(pr, h); }
@@ -62,14 +63,15 @@ async function monta() {
   F.forEach((f, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }); gl.uniform1i(U.img, 0); gl.uniform1i(U.pec, 1);
   document.querySelector('#capa').append(cv); pronta = 1; cv.pinta = pinta;
 }
+const calmo = matchMedia('(prefers-reduced-motion:reduce)'); // o movimento é leve e continua; só o brilho do castelo fica mais fraco
 const emPe = matchMedia('(orientation:portrait) and (max-width:900px)');
 export function pinta(t) {
   const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 1.5, 2048 / Math.max(W, H)), w = Math.round(W * d), h = Math.round(H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
   const e = Math.max(w / 2048, h / 1152), [px, py] = emPe.matches ? [.23, .5] : [.42, .6]; // mesmo enquadramento do fundo no CSS
-  gl.uniform2f(U.res, w, h); gl.uniform2f(U.org, (w - 2048 * e) * px, (h - 1152 * e) * py); gl.uniform1f(U.esc, e); gl.uniform1f(U.t, t); gl.uniform1f(U.suave, menos() ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform2f(U.res, w, h); gl.uniform2f(U.org, (w - 2048 * e) * px, (h - 1152 * e) * py); gl.uniform1f(U.esc, e); gl.uniform1f(U.t, t); gl.uniform1f(U.suave, menos() || calmo.matches ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 const passo = n => { rq = 0; if (!liga || !pronta) return; rq = requestAnimationFrame(passo); if (n - ant < 24) return; ant = n; pinta((n - t0) / 1000); }; // até 40 quadros por segundo bastam
 let feito; export function capa(on, suave) {
-  menos = suave || menos; liga = on; if (!on || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  menos = suave || menos; liga = on; if (!on) return;
   feito ||= monta().then(() => { t0 = performance.now(); if (liga && !rq) passo(t0); }).catch(e => { cv?.remove(); if (e?.message) console.warn('capa parada:', e.message); }); if (pronta && !rq) rq = requestAnimationFrame(passo);
 }
