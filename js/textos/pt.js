@@ -132,9 +132,7 @@ export default {
   livro: {
     titulo: 'Livro do Johnny',
     fala: 'Cartas de fala',
-    fala_sub: 'Para conversar',
     poder: 'Cartas de poder',
-    poder_sub: 'Para conversar e lutar',
     guardada: 'Carta de fala, guardada no livro <kbd>Q</kbd>',
     tecla: 'Carta de poder <kbd>{n}</kbd>',
     dica: 'Toque nas cartas para montar uma frase e depois em Falar.',
