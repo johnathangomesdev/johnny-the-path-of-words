@@ -38,7 +38,7 @@ export default {
     abrindo: 'Abrindo a floresta…',
     versao: 'Versão {n}',
     versao_dev: ' · desenvolvimento',
-    versao_teste: ' para aprovação',
+    versao_teste: ' · Demo',
     treino: 'Modo treino',
     robo: 'Assistir ao robô',
     robo_nota: 'O robô joga a história sozinho a partir do capítulo escolhido. O seu jogo salvo não muda. Durante qualquer partida, a tecla R liga e desliga o robô.',

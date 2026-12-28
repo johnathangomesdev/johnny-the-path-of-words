@@ -24,3 +24,7 @@ O piso pintado (`piso` no shader `CHAO`) e `World.piso` fazem a mesma conta: mud
 ## Gosto do usuário
 
 Efeitos pequenos e com poucas partículas; sons curtos, nada agudo nem repentino; cores limpas com contorno preto; câmera a 45° e distância 31; HUD mínima.
+
+## Site Steamboat Games
+
+A demo fica em https://healerhero.nhojsilva.workers.dev/ (pasta `johnny/`). O site é montado no computador do usuário (`Desktop\Jogos\SteamboatStudio\HealerHero-cloud\deploy.ps1`), que baixa deste repositório o commit fixado em `$jwVer`. Para atualizar a demo: rode `python3 ferramentas/faz_jogar.py` (gera `jogar.html`, sem treino nem robô), faça o commit, troque o `$jwVer` e publique, sempre com o pedido do usuário.
