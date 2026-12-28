@@ -3,6 +3,7 @@
 Toda versão nova: mude `VERSAO` em `js/ui.js`, acrescente uma linha aqui, e faça o commit com o título `vX.Y.Z: resumo`.
 O código ao lado do número abre os arquivos daquela versão. As versões intermediárias foram somadas à seguinte.
 
+- **0.6.63** — corrigido: ao entrar numa fase, Johnny e o pato ficavam girando enquanto o pato falava (um seguia o outro sem parar); agora o pato guarda o lugar enquanto Johnny olha para ele
 - **0.6.62** ([`1cf9e49`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/1cf9e49)) — o personagem passa a se chamar Johnny em todos os textos e na voz do narrador (antes João Carlos); narrador em inglês gravado para os 13 textos iniciais (`js/textos/en.js`, ainda fora do menu: abre com `?lingua=en`).
 - **0.6.61** ([`e4908aa`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/e4908aa)) — narrador com voz (português) nos 13 textos iniciais, do piquenique até João entrar na mata: fala junto com o texto, a música abaixa, para ao pular e pausa com o menu; volume "Narrador" em Sons.
 - **0.6.60** ([`9647536`](https://github.com/johnathangomesdev/johnny-the-path-of-words/tree/9647536)) — Elmo novo em forma de gorro de aviador: couro azul com costuras, borda de couro marrom, abas nas orelhas e tiras com fivela; o cabelo do João continua aparecendo. Óculos de aviador: aro de latão em almofada de couro, lentes separadas e centradas nos olhos, tira de couro com fivelas.
