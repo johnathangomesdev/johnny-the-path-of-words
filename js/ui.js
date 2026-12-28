@@ -3,7 +3,7 @@ import { icon } from './fotos.js';
 import { capa } from './capa.js';
 import * as livro from './livro.js';
 import { G, CARDS, HOT } from './state.js';
-import { TX, com, lingua } from './textos.js'; // todo texto do jogo fica em textos/pt.js
+import { TX, com } from './textos.js'; // todo texto do jogo fica em textos/pt.js
 import { FLOW, comArco, P, has, scr, cast, press, load, NEW, saved, store, resize, setMax } from './game.js';
 const $ = s => document.querySelector(s), el = (h, p) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return p.appendChild(d.firstElementChild); };
 const im = (n, w) => `<img class="ic" alt="" data-ic="${n}" src="${icon(n)}" style="width:${w}px">`, poe = (i, n) => { i.dataset.ic = n; i.src = icon(n); }, vib = b => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
@@ -52,7 +52,7 @@ export function mapInit(w) { const C = { g: [106, 174, 60], d: [208, 160, 96], s
 function mini() { const c = $('#mini'), g = c.getContext('2d'), z = 3, S = 150, X = x => S / 2 + (x - P.x) * z, Z = q => S / 2 + (q - P.z) * z; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, S, S); g.imageSmoothingQuality = 'high'; g.globalAlpha = .5; g.fillStyle = '#221834'; g.fillRect(0, 0, S, S); g.globalAlpha = .55; g.drawImage(mapC, X(-15), Z(-15), mapC.width * z, mapC.height * z); g.globalAlpha = 1; const d = (x, q, col, s = 5) => { g.fillStyle = '#1e0427'; g.beginPath(); g.arc(X(x), Z(q), s / 2 + 2, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(X(x), Z(q), s / 2 + .4, 0, 7); g.fill(); }; for (const s of G.secrets) if (s.seen || has('onde')) d(s.x, s.z, '#6ff0ea'); for (const l of G.w.lad) d(l.x, l.z - .5, '#f0a050', 3); for (const e of G.en) d(e.x, e.z, '#ff4a3a', e.def.boss ? 9 : 4); d(G.fly.x, G.fly.z, '#5ac8ff', 5); d(P.x, P.z, '#ffffff', 6); }
 // ---------- diálogo ----------
 const NM = TX.nomes;
-const { floresta: FL } = TX, VOZ = new Map(lingua === 'pt' ? ['01', '02', '03', '06', '07', '08', '09', '10', '12', '13', '14', '15', '16'].map(k => [FL['nar' + k], 'narra_' + k]) : []); // falas do narrador já gravadas
+const { floresta: FL } = TX, VOZ = new Map(snd.NARRA.map(n => [FL['nar' + n.slice(-2)], n])); // falas do narrador já gravadas
 let dl = null; export const FALA = { id: 0, who: '', t: '', on: 0 }; export function say(who, text) { FALA.id++; FALA.who = who; FALA.t = ''; FALA.on = 1;
   if (G.auto) return Promise.resolve(); return new Promise(r => { const d = $('#dlg'); d.hidden = false; d.className = who ? 'who' : 'nar'; $('#dp').innerHTML = who ? im(who === 'joao' && G.save.helm ? (G.save.oculos ? 'joaooculos' : 'joaoelmo') : who, 96) : ''; $('#dn').textContent = who ? NM[who] : ''; const t = $('#dt'); t.innerHTML = text; const full = t.textContent; let i = 0; const nd = snd.narra(who ? '' : VOZ.get(text)), passo = nd ? Math.min(2, full.length * .028 / (nd * .9)) : 2 /* o texto acompanha a voz */; const iv = setInterval(() => { if (nd && G.paused) return; i += passo; if (i % 6 === 0 && who && who !== 'joao') snd.play('bip'); if (i >= full.length) { clearInterval(iv); dl && (dl.done = 1); t.innerHTML = text; d.classList.add('ok'); } else t.textContent = full.slice(0, Math.floor(i)); FALA.t = full.slice(0, i); if (i >= full.length) FALA.on = 0; }, 28); d.classList.remove('ok'); t.textContent = ''; if (who === 'pato') snd.play('quack'); dl = { t0: performance.now(), next: () => { if (!dl.done) { clearInterval(iv); dl.done = 1; t.innerHTML = text; FALA.t = full; FALA.on = 0; d.classList.add('ok'); return; } dl = null; snd.cala(); FALA.t = ''; FALA.on = 0; d.hidden = true; snd.play('ui'); r(); } }; });
 }
@@ -65,7 +65,7 @@ export function abreLivro() { const pausa = cur === 'pm'; if (livro.aberto() || 
 export function gain(list) { for (const c of list) { const novo = !has(c); if (novo) G.save.cards.push(c); setMax(); } P.hp = P.max; store(); } // quem mostra a carta é ergue(), em game.js
 export function fade(on, html = '') { const f = $('#fade'); f.querySelector('p').innerHTML = html; f.classList.toggle('on', !!on); return new Promise(r => setTimeout(r, G.auto ? 0 : on ? (html ? 1700 : 600) : 350)); }
 // ---------- menus ----------
-const VERSAO = '0.6.61'; const CH = ['floresta', 'rio', 'caminho', 'castelo', 'miradouro'].map(m => [m, TX.lugares[m]]);
+const VERSAO = '0.6.62'; const CH = ['floresta', 'rio', 'caminho', 'castelo', 'miradouro'].map(m => [m, TX.lugares[m]]);
 const preset = i => { const s = NEW(), L = [[], ['eu', 'olhar'], ['ir', 'luz', 'calma'], ['mae', 'pai', 'irma'], ['ajuda', 'onde', 'estou', 'aqui']]; s.map = CH[i][0]; s.feitos = CH.slice(0, i).map(c => c[0]); s.no = s.ate = i; for (let k = 0; k <= i; k++) s.cards.push(...L[k]); if (i > 0) { s.sword = 1; s.helm = 1; } if (i > 1) s.oculos = 1; if (i > 2) s.arco = 1; return s; };
 const scrE = $('#screen'); let cur = null; export const menuOpen = () => !!cur; const show = (n, h) => { cur = n; scrE.className = n; scrE.innerHTML = h; scrE.hidden = false; G.capa = !($('#capa').hidden = !!G.inGame || n === 'fim' || n === 'cred'); capa(G.capa, () => G.soft); }; export const hide = () => { cur = null; scrE.hidden = $('#capa').hidden = true; G.capa = 0; capa(0); };
 const BOR = '<div id="bor"><span><i></i><i></i></span></div>', pilha = [], ult = {}; // telas abertas uma sobre a outra, e a opção em que cada uma estava

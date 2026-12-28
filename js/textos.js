@@ -1,11 +1,10 @@
 // Escolhe a língua. As frases ficam em textos/pt.js; cada língua é outro arquivo igual a ele.
 //
-// Para ligar uma língua nova, por exemplo o inglês:
-//   import en from './textos/en.js';
-//   const LINGUAS = { pt, en };
+// Para ligar uma língua nova, faça como o inglês abaixo: uma linha de import e o nome em LINGUAS.
 // Para testar, abra o jogo com ?lingua=en no fim do endereço. A escolha fica guardada.
 import pt from './textos/pt.js';
-export const LINGUAS = { pt };
+import en from './textos/en.js';
+export const LINGUAS = { pt, en };
 
 const guardada = () => { try { const q = new URLSearchParams(location.search).get('lingua'); if (LINGUAS[q]) localStorage.setItem('jc_lingua', q); return localStorage.getItem('jc_lingua'); } catch { return null; } };
 const l = guardada(); export const lingua = LINGUAS[l] ? l : 'pt';

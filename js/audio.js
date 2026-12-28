@@ -1,4 +1,5 @@
 // Efeitos gravados em som/*.mp3 (tabela G) e trilha em som/mus_*.mp3 (tabela TRI); passo, puxar o arco e bip são sintetizados, e o sintetizado também cobre um arquivo que falhar. Nada agudo nem repentino: o jogo fala de sensibilidade sonora e não pode machucar quem joga.
+import { lingua } from './textos.js';
 let ac, master, music, fx, lp, on = false; export const vol = { geral: .7, musica: .6, efeitos: .7, voz: .85 };
 export function start() {
   if (on) { ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -48,7 +49,7 @@ export const play = (n, eco) => {
 };
 // música: frases curtas em escala pentatônica, um clima por capítulo
 // ---------- narrador (som/narra_*.mp3): fala junto com o texto. A música abaixa enquanto ele fala, e o travamento do João não o abafa (passa por fora do filtro)
-let baixa, vozG, nv = null; const NARRA = ['01', '02', '03', '06', '07', '08', '09', '10', '12', '13', '14', '15', '16'].map(k => 'narra_' + k);
+let baixa, vozG, nv = null; export const NARRA = ['01', '02', '03', '06', '07', '08', '09', '10', '12', '13', '14', '15', '16'].map(k => (lingua === 'en' ? 'en_narra_' : 'narra_') + k); // cada língua tem a sua gravação, com o mesmo narrador
 export function cala() { if (!nv) return; const { s, g } = nv, T = ac.currentTime; nv = null; g.gain.cancelScheduledValues(T); g.gain.setTargetAtTime(0, T, .04); s.playbackRate.value = 1; s.stop(T + .25); baixa.gain.setTargetAtTime(1, T, .5); }
 export function narra(n) { // devolve quanto dura, em s (0 = sem voz)
   cala(); const b = n && buf[n]; if (!on || ac.state !== 'running' || !b || !vol.voz || !vol.geral) return 0; const s = ac.createBufferSource(), g = ac.createGain(), T = ac.currentTime, eu = { s, g, p: 0 }; s.buffer = b; s.connect(g); g.connect(vozG); s.onended = () => { if (nv === eu) { nv = null; baixa.gain.setTargetAtTime(1, ac.currentTime, .5); } }; s.start(T + .1); baixa.gain.cancelScheduledValues(T); baixa.gain.setTargetAtTime(.35, T, .12); nv = eu; return b.duration;

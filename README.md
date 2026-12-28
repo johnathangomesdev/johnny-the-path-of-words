@@ -1,6 +1,6 @@
 # Johnny: The Path of Words
 
-Jogo de ação e aventura em 3D visto de cima, em português. João Carlos, um menino que não fala, atravessa floresta, rio e castelo com uma espada gigante, um pato de chapéu e cartas de comunicação que viram poderes.
+Jogo de ação e aventura em 3D visto de cima, em português. Johnny, um menino que não fala, atravessa floresta, rio e castelo com uma espada gigante, um pato de chapéu e cartas de comunicação que viram poderes.
 
 Feito em HTML, CSS e JavaScript com Three.js, sem etapa de compilação.
 
